@@ -1,2 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="icon_bg">#ffc4d0</color></resources>
+<resources>
+    <color name="icon_cat">#ffd9b8</color>
+    <color name="icon_bunny">#ffc4d0</color>
+    <color name="icon_duck">#a9dcf2</color>
+    <color name="icon_frog">#ffe58a</color>
+    <color name="icon_axolotl">#a8e0e6</color>
+    <color name="icon_dino">#ffe0a8</color>
+    <color name="icon_witch">#cdb6ea</color>
+    <color name="icon_rottie">#f7c8a0</color>
+</resources>

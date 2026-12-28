@@ -22,12 +22,104 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"
             android:exported="true"
             android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize" />
+        <!-- One home screen icon per character. Icon.java keeps exactly one switched on. -->
+        <activity-alias
+            android:name=".Icon_bunny"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/icon_bunny"
+            android:label="Nudge"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".Icon_cat"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_cat"
+            android:label="Nudge"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Icon_duck"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_duck"
+            android:label="Nudge"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Icon_frog"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_frog"
+            android:label="Nudge"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Icon_axolotl"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_axolotl"
+            android:label="Nudge"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Icon_dino"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_dino"
+            android:label="Nudge"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Icon_witch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_witch"
+            android:label="Nudge"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".Icon_rottie"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/icon_rottie"
+            android:label="Nudge"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <receiver android:name=".Events" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

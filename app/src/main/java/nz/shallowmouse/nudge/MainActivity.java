@@ -91,6 +91,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        if (ready && !isChangingConfigurations()) Icon.apply(this);
+    }
+
+    @Override
     protected void onDestroy() {
         work.shutdown();
         web.destroy();
@@ -252,6 +258,9 @@ public class MainActivity extends Activity {
                 out.write(Base64.decode(png, Base64.DEFAULT));
             } catch (IOException | IllegalArgumentException ignored) { }
         }
+
+        @JavascriptInterface
+        public void icon(String pet) { Icon.choose(MainActivity.this, pet); }
 
         @JavascriptInterface
         public void ready() {

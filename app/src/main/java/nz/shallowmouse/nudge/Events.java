@@ -22,6 +22,17 @@ public class Events extends BroadcastReceiver {
                 Reminders.afterHome(c, wait::finish);
                 break;
             }
+            case Reminders.SNOOZED: {
+                PendingResult wait = goAsync();
+                Reminders.snoozed(c, wait::finish);
+                break;
+            }
+            case Reminders.SNOOZE:
+                Reminders.snooze(c);
+                break;
+            case Reminders.SKIP:
+                Reminders.dismiss(c);
+                break;
             case Home.CROSSED:
                 Home.crossed(c, intent);
                 break;
@@ -32,6 +43,7 @@ public class Events extends BroadcastReceiver {
                 Reminders.schedule(c);
                 Home.watch(c);
                 Steps.start(c);
+                Widget.refresh(c, null);
         }
     }
 }

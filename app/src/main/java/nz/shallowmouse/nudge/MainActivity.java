@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.appwidget.AppWidgetManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -93,7 +94,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        if (ready && !isChangingConfigurations()) Icon.apply(this);
+        if (!ready || isChangingConfigurations()) return;
+        Icon.apply(this);
+        Widget.refresh(getApplicationContext(), null);
     }
 
     @Override
@@ -135,6 +138,8 @@ public class MainActivity extends Activity {
             o.put("steps", Steps.ready(this));
             o.put("loc", Store.canLocateInBackground(this) ? "bg" : Store.canLocate(this) ? "fg" : "none");
             o.put("home", Store.homeSet(this));
+            o.put("pinned", Widget.placed(this));
+            o.put("canPin", AppWidgetManager.getInstance(this).isRequestPinAppWidgetSupported());
             o.put("delay", Store.prefs(this).getInt("delay", 30));
         } catch (JSONException ignored) { }
         return o;
@@ -257,6 +262,11 @@ public class MainActivity extends Activity {
             try (FileOutputStream out = new FileOutputStream(new File(getFilesDir(), "face.png"))) {
                 out.write(Base64.decode(png, Base64.DEFAULT));
             } catch (IOException | IllegalArgumentException ignored) { }
+        }
+
+        @JavascriptInterface
+        public void widget() {
+            runOnUiThread(() -> AppWidgetManager.getInstance(MainActivity.this).requestPinAppWidget(Widget.name(MainActivity.this), null, null));
         }
 
         @JavascriptInterface

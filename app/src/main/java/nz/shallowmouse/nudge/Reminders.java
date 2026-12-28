@@ -29,7 +29,9 @@ import java.time.ZonedDateTime;
 final class Reminders {
     private Reminders() {}
 
-    static final String DAILY = "nz.shallowmouse.nudge.DAILY", AFTER_HOME = "nz.shallowmouse.nudge.AFTER_HOME";
+    static final String DAILY = "nz.shallowmouse.nudge.DAILY", AFTER_HOME = "nz.shallowmouse.nudge.AFTER_HOME",
+            SNOOZE = "nz.shallowmouse.nudge.SNOOZE", SNOOZED = "nz.shallowmouse.nudge.SNOOZED", SKIP = "nz.shallowmouse.nudge.SKIP";
+    private static final long HOUR = 60 * 60 * 1000L;
     private static final String CHANNEL = "nudges";
     /** Nothing is shown later than this. */
     private static final LocalTime LATEST = LocalTime.of(21, 30);
@@ -45,7 +47,7 @@ final class Reminders {
         return ZonedDateTime.of(day, time, ZoneId.systemDefault()).toInstant().toEpochMilli();
     }
 
-    private static JSONObject plan(Context c) {
+    static JSONObject plan(Context c) {
         try {
             return new JSONObject(Store.prefs(c).getString("plan", "{}"));
         } catch (JSONException e) {
@@ -61,12 +63,15 @@ final class Reminders {
         }
     }
 
-    private static String todaysLine(JSONObject plan) {
+    private static String todaysLine(JSONObject plan) { return today(plan, "days", "t"); }
+
+    /** One field of today's entry in one of the plan's lists, or null. */
+    static String today(JSONObject plan, String list, String field) {
         String today = LocalDate.now().toString();
-        JSONArray days = plan.optJSONArray("days");
+        JSONArray days = plan.optJSONArray(list);
         for (int i = 0; days != null && i < days.length(); i++) {
             JSONObject d = days.optJSONObject(i);
-            if (d != null && today.equals(d.optString("d"))) return d.optString("t");
+            if (d != null && today.equals(d.optString("d"))) return d.optString(field);
         }
         return null;
     }
@@ -84,7 +89,22 @@ final class Reminders {
         boolean usesHome = Store.homeSet(c) && Store.canLocateInBackground(c) && p.contains("atHome");
         // Out: arriving home will start the countdown. Just in: the countdown is already running.
         if (usesHome && (!p.getBoolean("atHome", true) || p.getLong("due", 0) > System.currentTimeMillis())) done.run();
-        else show(c, done);
+        else show(c, false, done);
+    }
+
+    /** "In an hour" on the notification. */
+    static void snooze(Context c) {
+        dismiss(c);
+        c.getSystemService(AlarmManager.class).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + HOUR, alarm(c, SNOOZED));
+    }
+
+    /** The hour is up. If she has moved, or is resting, since then, there is no line for today and nothing shows. */
+    static void snoozed(Context c, Runnable done) {
+        show(c, true, done);
+    }
+
+    static void dismiss(Context c) {
+        c.getSystemService(NotificationManager.class).cancel(1);
     }
 
     static void arrived(Context c) {
@@ -107,14 +127,14 @@ final class Reminders {
     static void afterHome(Context c, Runnable done) {
         SharedPreferences p = Store.prefs(c);
         p.edit().remove("due").apply();
-        if (p.getBoolean("atHome", true)) show(c, done);
+        if (p.getBoolean("atHome", true)) show(c, false, done);
         else done.run();
     }
 
-    private static void show(Context c, Runnable done) {
+    private static void show(Context c, boolean again, Runnable done) {
         JSONObject plan = plan(c);
-        String line = todaysLine(plan), today = LocalDate.now().toString();
-        if (line == null || today.equals(Store.prefs(c).getString("shown", "")) || LocalTime.now().isAfter(LATEST)) { done.run(); return; }
+        String line = again ? today(plan, "days", "s") : todaysLine(plan), today = LocalDate.now().toString();
+        if (line == null || !again && today.equals(Store.prefs(c).getString("shown", "")) || LocalTime.now().isAfter(LATEST)) { done.run(); return; }
         Steps.week(c, days -> {
             Integer steps = days.get(today);
             if (steps == null || steps < plan.optInt("goal", Integer.MAX_VALUE)) post(c, plan, line, today);
@@ -133,6 +153,10 @@ final class Reminders {
         Notification.Builder b = new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_note).setColor(colour)
                 .setContentTitle(plan.optString("who", "Nudge")).setContentText(line)
                 .setStyle(new Notification.BigTextStyle().bigText(line)).setContentIntent(open).setAutoCancel(true);
+        // Not offered when the hour would run past the latest time of day.
+        if (System.currentTimeMillis() + HOUR < at(LocalDate.now(), LATEST))
+            b.addAction(new Notification.Action.Builder(null, "In an hour", alarm(c, SNOOZE)).build());
+        b.addAction(new Notification.Action.Builder(null, "Not today", alarm(c, SKIP)).build());
         Bitmap face = BitmapFactory.decodeFile(new File(c.getFilesDir(), "face.png").getPath());
         if (face != null) b.setLargeIcon(face);
         nm.notify(1, b.build());

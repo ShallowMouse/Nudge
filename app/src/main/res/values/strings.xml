@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_about">Your buddy, today’s plan and your steps</string>
+    <string name="widget_status">Moving day</string>
+    <string name="widget_steps">Steps show here</string>
+</resources>

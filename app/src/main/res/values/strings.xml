@@ -3,4 +3,5 @@
     <string name="widget_about">Your buddy, today’s plan and your steps</string>
     <string name="widget_status">Moving day</string>
     <string name="widget_steps">Steps show here</string>
+    <string name="privacy">Nudge and your steps\n\nNudge reads your daily step totals from Health Connect so that steps counted by your watch show in the app. It reads nothing else from Health Connect, and never writes to it.\n\nYour steps, workouts, period notes and home location stay on this phone. Nudge has no account and no server, and sends none of this to anyone. The only thing it uses the internet for is checking GitHub for a new version of the app.\n\nYou can stop sharing steps at any time in Health Connect. Uninstalling Nudge deletes everything it has saved.</string>
 </resources>

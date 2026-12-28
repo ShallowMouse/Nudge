@@ -35,9 +35,19 @@ final class Steps {
         if (ready(c)) FitnessLocal.getLocalRecordingClient(c).subscribe(LocalDataType.TYPE_STEP_COUNT_DELTA);
     }
 
-    /** Totals for today and the six days before it. An empty map means they could not be read. */
-    @SuppressWarnings("MissingPermission")
+    /**
+     * Totals for today and the six days before it, taking the higher of phone and watch for each day.
+     * They are never added together, because both count the same walk. Empty means nothing could be read.
+     */
     static void week(Context c, Result result) {
+        phone(c, days -> Watch.week(c, watch -> {
+            watch.forEach((day, n) -> days.merge(day, n, Math::max));
+            result.got(days);
+        }));
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private static void phone(Context c, Result result) {
         Map<String, Integer> days = new LinkedHashMap<>();
         if (!ready(c)) { result.got(days); return; }
         ZoneId zone = ZoneId.systemDefault();

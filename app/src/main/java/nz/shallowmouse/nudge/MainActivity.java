@@ -2,13 +2,18 @@ package nz.shallowmouse.nudge;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.app.NotificationManager;
 import android.appwidget.AppWidgetManager;
 import android.content.Intent;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.provider.Settings;
 import android.util.Base64;
 import android.view.WindowManager;
@@ -49,6 +54,7 @@ public class MainActivity extends Activity {
         current = new WeakReference<>(this);
         web = new WebView(this);
         web.setBackgroundColor(0);
+        hidePreview();
         setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -88,12 +94,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (ready) refresh();
+        if (!ready) return;
+        web.evaluateJavascript("window.nudgeShown&&window.nudgeShown()", null);
+        refresh();
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        if (ready && !unlocking) web.evaluateJavascript("window.nudgeHidden&&window.nudgeHidden()", null);
         if (!ready || isChangingConfigurations()) return;
         Icon.apply(this);
         Widget.refresh(getApplicationContext(), null);
@@ -138,6 +147,8 @@ public class MainActivity extends Activity {
             o.put("steps", Steps.ready(this));
             o.put("loc", Store.canLocateInBackground(this) ? "bg" : Store.canLocate(this) ? "fg" : "none");
             o.put("home", Store.homeSet(this));
+            o.put("watch", !Watch.possible(this) ? "no" : Watch.on(this) ? "on" : "off");
+            o.put("lock", Store.prefs(this).getString("lock", "off"));
             o.put("pinned", Widget.placed(this));
             o.put("canPin", AppWidgetManager.getInstance(this).isRequestPinAppWidgetSupported());
             o.put("delay", Store.prefs(this).getInt("delay", 30));
@@ -147,7 +158,7 @@ public class MainActivity extends Activity {
 
     // ---- permissions
 
-    private static final int NOTIF = 1, STEPS = 2, HOME = 3, ALWAYS = 4;
+    private static final int NOTIF = 1, STEPS = 2, HOME = 3, ALWAYS = 4, WATCH = 5, UNLOCK = 6;
 
     private void openSettings() {
         startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
@@ -164,6 +175,10 @@ public class MainActivity extends Activity {
                 if (Store.canCountSteps(this)) say("Step counting needs a newer Google Play services. Update it in the Play Store.");
                 else requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION}, STEPS);
                 break;
+            case "watch":
+                if (Watch.on(this)) manageWatch();
+                else requestPermissions(new String[]{"android.permission.health.READ_STEPS"}, WATCH);
+                break;
             case "home":
                 if (Store.canLocate(this)) setHome();
                 else requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, HOME);
@@ -179,11 +194,71 @@ public class MainActivity extends Activity {
         super.onRequestPermissionsResult(code, names, results);
         if (names.length == 0) return;
         boolean ok = Store.has(this, names[0]);
-        if (!ok && !shouldShowRequestPermissionRationale(names[0])) {
+        if (!ok && code == WATCH) {
+            if (!shouldShowRequestPermissionRationale(names[0])) manageWatch();
+        } else if (!ok && !shouldShowRequestPermissionRationale(names[0])) {
             say(code == HOME || code == ALWAYS ? "Turn on precise location for Nudge here." : "Turn this on for Nudge here.");
             openSettings();
         } else if (ok && code == HOME) setHome();
         refresh();
+    }
+
+    /** Health Connect keeps its permissions on its own page. */
+    private void manageWatch() {
+        try {
+            startActivity(new Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName()));
+        } catch (RuntimeException e) {
+            openSettings();
+        }
+    }
+
+    // ---- privacy lock
+
+    private boolean unlocking;
+
+    /** With a lock on, Nudge is blank in the list of recent apps and can't be screenshotted. */
+    private void hidePreview() {
+        if ("off".equals(Store.prefs(this).getString("lock", "off"))) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
+    private void unlocked(boolean ok) {
+        unlocking = false;
+        web.evaluateJavascript("window.nudgeUnlocked&&window.nudgeUnlocked(" + ok + ")", null);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void unlock() {
+        if (unlocking) return;
+        KeyguardManager guard = getSystemService(KeyguardManager.class);
+        if (!guard.isDeviceSecure()) {
+            // Without a screen lock there is nothing to check against. Never leave her shut out of her own notes.
+            say("Set a screen lock on this phone to make the privacy lock work.");
+            unlocked(true);
+            return;
+        }
+        unlocking = true;
+        if (Build.VERSION.SDK_INT >= 30) prompt();
+        else startActivityForResult(guard.createConfirmDeviceCredentialIntent("Unlock Nudge", null), UNLOCK);
+    }
+
+    @TargetApi(30)
+    private void prompt() {
+        new BiometricPrompt.Builder(this).setTitle("Unlock Nudge")
+                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL).build()
+                .authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) { unlocked(true); }
+
+                    @Override
+                    public void onAuthenticationError(int code, CharSequence why) { unlocked(false); }
+                });
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code == UNLOCK) unlocked(result == RESULT_OK);
     }
 
     private void setHome() {
@@ -262,6 +337,15 @@ public class MainActivity extends Activity {
             try (FileOutputStream out = new FileOutputStream(new File(getFilesDir(), "face.png"))) {
                 out.write(Base64.decode(png, Base64.DEFAULT));
             } catch (IOException | IllegalArgumentException ignored) { }
+        }
+
+        @JavascriptInterface
+        public void unlock() { runOnUiThread(MainActivity.this::unlock); }
+
+        @JavascriptInterface
+        public void lock(String what) {
+            Store.prefs(MainActivity.this).edit().putString("lock", what).apply();
+            runOnUiThread(MainActivity.this::hidePreview);
         }
 
         @JavascriptInterface

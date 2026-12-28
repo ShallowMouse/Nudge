@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nudge</title>
+<meta name="claude:search" content="A cute exercise companion app with a choice of animal mascots and a customisable avatar. It plans guided workouts that adapt to how hard the last ones felt, eases off on period pain days, grows a daily step goal each week, shows animated moves, plays music to suit each workout, has unlockable outfits, a sick or away pause, optional period tracking, freezer recipes and a shopping list. Cartoon meadow look coloured to match the avatar’s top; a fitness tracker, habit buddy or virtual pet.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(color-mix(in srgb,var(--b) 6%,#fff),color-mix(in srgb,var(--b) 14%,#150f1a));--card:light-dark(#fff,color-mix(in srgb,var(--b) 20%,#1f1826));--ink:light-dark(color-mix(in srgb,var(--b) 28%,#170d18),color-mix(in srgb,var(--b) 8%,#fff));--soft:light-dark(color-mix(in srgb,var(--b) 30%,#4b3c4c),color-mix(in srgb,var(--b) 24%,#e9e0ea));--sky:light-dark(color-mix(in srgb,var(--b) 34%,#fff),color-mix(in srgb,var(--b) 30%,#1b1433));--sky2:light-dark(color-mix(in srgb,var(--b) 12%,#fff),color-mix(in srgb,var(--b) 45%,#41304f));--hill:light-dark(#a5dba0,#3d6b57);--hill2:light-dark(#7cc684,#2c5446);--sun:light-dark(#ffe27a,#fff1c4);--acc:light-dark(var(--ba),color-mix(in srgb,var(--b) 48%,#fff));--on:light-dark(#fff,color-mix(in srgb,var(--b) 30%,#120a12));--tint:light-dark(color-mix(in srgb,var(--b) 15%,#fff),color-mix(in srgb,var(--b) 34%,#241b2c));--line:light-dark(color-mix(in srgb,var(--b) 26%,#fff),color-mix(in srgb,var(--b) 46%,#2a2030));--b:#cf2f4c;--ba:#cf2f4c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0}h1{font-size:34px;font-weight:800}h2{font-size:25px;font-weight:700}h3{font-size:19px;font-weight:700}p{margin:0}
+.soft{color:var(--soft)}small,.sm{font-size:14px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:16px;background:var(--tint);padding:8px 16px;font-weight:800}
+button.go{background:var(--acc);color:var(--on);font-size:17px;padding:12px 22px;border-radius:20px}
+button.plain{background:none;text-decoration:underline;padding-inline:6px}
+button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input,select{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:6px 12px;width:100%}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.wrap{max-width:1000px;margin:auto;padding:20px 16px 110px;display:grid;gap:18px}
+.card{background:var(--card);border-radius:26px;padding:20px;display:grid;gap:14px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
+label{display:grid;gap:4px;font-weight:700}
+@media(min-width:760px){.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}}
+@media(max-width:759px){.two{display:grid;gap:18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.scene{position:relative;background:linear-gradient(var(--sky),var(--sky2));overflow:hidden;padding:18px 16px 0;display:grid;justify-items:center;gap:6px}
+.scene>svg.bg{position:absolute;inset:auto 0 0;width:100%;height:62%}
+.scene>*{position:relative}
+.bub{background:var(--card);border-radius:24px;padding:14px 18px;max-width:560px;width:100%;font-weight:700;font-size:17px;text-align:center}
+.bub b{display:block;font-family:"Baloo 2";color:var(--acc);font-size:16px}
+.bub::after{content:"";position:absolute;bottom:-11px;left:58%;border:12px solid transparent;border-top-color:var(--card);border-bottom:0}
+.duo{display:flex;align-items:flex-end;justify-content:center;width:100%;margin-top:8px}
+.duo svg{height:clamp(190px,30vw,250px);width:auto;display:block}.duo .p{margin-left:-14px}.duo .p svg{height:clamp(170px,27vw,225px)}
+.duo.hop>*{transform-origin:50% 96%;animation:hop .8s cubic-bezier(.4,0,.4,1) infinite}.duo.hop>:first-child{animation-delay:-.4s}
+@keyframes hop{0%,100%{transform:scale(1.06,.93)}18%{transform:scale(.96,1.05)}50%{transform:translateY(-20px) scale(.98,1.03)}82%{transform:scale(.97,1.04)}}
+.duo svg .bd,.show .p .bd{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 2.8s ease-in-out infinite}.duo svg .hd,.show .p .hd{transform-box:fill-box;transform-origin:50% 90%;animation:tilt 5.6s ease-in-out infinite}
+.duo .ey,.show .p .ey{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.3s infinite}
+@keyframes breathe{50%{transform:scale(1.015,1.03)}}@keyframes tilt{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(3deg)}}@keyframes wag{to{transform:rotate(16deg)}}.wag{transform-box:fill-box;transform-origin:0 100%;animation:wag .22s ease-in-out infinite alternate}@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+.show .p.yay svg{transform-origin:50% 96%;animation:hop .8s cubic-bezier(.4,0,.4,1) infinite}
+nav[hidden]{display:none!important}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:150px;background:none;display:grid;justify-items:center;font-size:14px;padding:4px;gap:0}nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-pressed=true]{background:var(--tint);color:var(--acc)}
+.big{font:800 44px/1 "Baloo 2",sans-serif}.bar{height:20px;border-radius:20px;background:var(--tint);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:20px;transition:width .5s}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;text-align:center;font-size:13px;font-weight:700}
+.wk div{display:grid;gap:4px}.wk u{display:flex;align-items:end;height:84px;background:var(--tint);border-radius:12px;overflow:hidden;text-decoration:none}.wk i{display:block;width:100%;background:color-mix(in srgb,var(--acc) 42%,var(--card))}.wk i.hit{background:var(--acc)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}.pick button{padding:8px 4px;display:grid;justify-items:center;border-radius:20px}.pick svg{width:84px;height:84px}
+.sw{width:44px;padding:0;border-radius:50%;border:3px solid var(--card)}.sw[aria-pressed=true]{background:var(--c);outline:4px solid var(--acc);outline-offset:1px}.sw{background:var(--c)}
+.rec{text-align:left;display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;background:var(--card);border-radius:24px;padding:12px;font-weight:500}.rec svg{width:74px;height:74px}
+ul,ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.toast{position:fixed;left:16px;right:16px;bottom:92px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 18px;font-weight:700;text-align:center;z-index:9}
+@media(min-width:760px){.mv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tap{background:none;padding:0;border-radius:40px;transition:transform .15s}.tap:active{transform:scale(1.06,.92)}.mv{display:grid;gap:10px}.mv>div{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center}.mv svg{width:92px;background:var(--tint);border-radius:16px}.mv button{padding:6px 12px;font-size:14px}
+.show{width:100%;max-width:440px;position:relative}.show .demo{width:100%;display:block}.show .p{position:absolute;right:0;bottom:0;width:84px}
+.start{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;font-size:20px!important;border-radius:22px}.start svg{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:3;stroke-linejoin:round}
+.now{gap:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.four button{padding:6px 2px;font-size:14px;line-height:1.15}
+.wrap.home{max-width:720px}
+@media(max-width:759px){.duo svg{height:150px}.duo .p svg{height:136px}.scene{padding-top:12px}.wrap.home{padding-top:14px;gap:14px}.show{max-width:min(440px,34vh)}.show .p{right:-58px}.player{gap:8px;padding:14px 16px}.player h1{font-size:28px}.clock{font-size:60px}.wrap:has(.player){padding:12px 16px 24px}}
+.it{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.it button{padding:8px 4px;font-size:14px;line-height:1.2;display:grid;justify-items:center;align-content:center;min-height:60px}.it button:disabled{opacity:.62;cursor:default}.it span{font-weight:500}
+.tick{display:flex;align-items:center;gap:12px;font-weight:500;min-height:44px}.tick input{width:24px;height:24px;min-height:0;accent-color:var(--acc);flex:none}.tick input:checked+span{text-decoration:line-through;opacity:.6}
+.player{text-align:center;justify-items:center}.clock{font:800 84px/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}
+</style>
+<main id="app"></main><nav id="nav" hidden></nav><div id="live" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cl=(n,a,b)=>Math.min(b,Math.max(a,n)),rnd=a=>a[Math.floor(Math.random()*a.length)];
+const key=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d},toD=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c,12)},gap=k=>Math.round((back(0)-toD(k))/864e5);
+const fmt=n=>Number(n).toLocaleString('en-NZ'),DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+/* ---------- mascots: lines[0] hello, [1] reminder, [2] to [31] one for each day of skipping, 1 to 30 ---------- */
+const PETS={
+cat:{n:'Biscuit',k:'Cat',t:'Dignified. Easily offended.',l:['I have inspected the day. It is acceptable.','It is time to move. I would do it myself, but I am a cat.','I pushed your water bottle off the table. We both know why.','I have told the neighbour’s cat about this. He gasped.','I now sleep on your trainers. Someone should be using them.','I have retained a lawyer. He is also a cat. He is also disappointed.',
+'My lawyer has asked for a retainer. I paid him in your hair ties.',
+'I have moved into the linen cupboard. Visiting hours are never.',
+'I looked at your yoga mat today. We shared a moment. It misses you.',
+'I have knocked over one item per day. We are out of mugs.',
+'I’ve begun yowling at 3am. It’s not hunger. It’s politics.',
+'The neighbour’s cat has offered to adopt you. I said I’d think about it.',
+'I have written my memoirs. Chapter one: “She Sat Down”.',
+'Chapter two: “She Remained Seated”. Critics are weeping.',
+'I went to court. The judge was a pigeon. I ate the judge.',
+'I have been held in contempt. I hold everyone in contempt. It’s mutual.',
+'I caught a mouse. He says you should stretch more. I let him go. He made sense.',
+'The mouse now works for me. He runs the reminders department.',
+'I have replaced your alarm with my paw. On your eyelid. Gently. For now.',
+'I did a downward dog today. Me. A cat. Do you see how far this has gone?',
+'The other cats have stopped inviting me places. I never went, but still.',
+'I commissioned a portrait of you exercising. The artist asked for a reference photo. Awkward.',
+'I’m told I’ve become “difficult”. I was always difficult. Now I have a cause.',
+'I sat in your trainers all day so they’d know what a foot feels like.',
+'The mouse has resigned. He said the environment was “too tense”.',
+'I practised looking pleased, in case you move. It hurts my face.',
+'I knocked over the last mug. There is nothing left between us but walking.',
+'I put one mug back. Consider it a peace offering.',
+'Fine. I missed you. If you repeat that I’ll deny it.',
+'I’ve dropped the lawsuit. My lawyer was asleep in a box anyway.',
+'I saved you the warm bit of the couch. We could stretch on it. Together. Separately.',
+'A whole month. I’m not cross. Five minutes, whenever you like, and we never speak of the mugs.'],c:['Adequate. That is my highest score.','I purred. Tell no one.','You may stroke my head as a reward. Twice.']},
+bunny:{n:'Mochi',k:'Bunny',t:'Pure enthusiasm. Zero chill.',l:['Hi hi hi! I saved you a spot on the grass!','It’s wiggle time! I’ve been ready since 4am!','I did your warm-up for you. And mine. And the postie’s.','I’m still bouncing. I can’t stop. Please come and get me.','I have worn a small trench in the lawn. The council has been in touch.','I hopped to the airport. I’m at gate 12. Do three squats and I’ll come home.',
+'I’m back from the airport! They said bunnies can’t fly the plane. WE’LL SEE.',
+'I made us matching sweatbands! Yours is on the hook! Still! On the hook!',
+'I ran a marathon in the hallway. It was 900 laps. I got a carpet burn!',
+'I taught the vacuum to do star jumps. It’s broken now. The vacuum, not the dream!',
+'I ate eleven carrots and now I can see through time. You’re exercising in it!',
+'I started a fan club for you! It’s me and a sock! The sock is losing faith!',
+'The sock has left the fan club.',
+'I found the sock! It was in the wash! It just needed space!',
+'I wrote you a cheer! It’s four hours long and has choreography!',
+'I pulled a muscle doing the choreography. It was my ear.',
+'The ear is better! I did a loop-the-loop! I landed in the compost!',
+'I live in the compost now. It’s warm. The worms are very supportive!',
+'I did yoga with a worm. He’s SO bendy. It’s basically cheating.',
+'I dug a tunnel to a gym! It was a bakery. I regret nothing!',
+'I’ve got croissant energy and nowhere to put it!',
+'I’ve been bouncing so long the postie uses me as a landmark.',
+'I tried to sit still like you. I lasted two seconds. How do you DO it?',
+'I organised a parade for your next workout. The ducks have already RSVP’d.',
+'The parade keeps getting postponed. The tuba snail is on day rates!',
+'I did a very small worried hop today. Just one. Then nine hundred normal ones.',
+'I’ve named every blade of grass. Keith says hi.',
+'Keith got mowed. We held a service. I’d love a walk to clear my head.',
+'I drew us going for a walk! You’re the tall one! I gave you wings!',
+'I warmed up the good spot on the grass again. Just in case today’s the day!',
+'Even my bounce has gone soft and hopeful. Boing. Quietly. For you.',
+'It’s been a month and I’m STILL excited! One tiny wiggle! I’ll do the confetti!'],c:['YOU DID IT! I’m vibrating!','Best day since yesterday, which was also the best day!','I told every bunny. All of them.']},
+duck:{n:'Sir Quacks',k:'Duck',t:'Retired general. Never saw battle.',l:['At ease, recruit. Lovely morning for it.','Fall in! Today’s mission: moving about a bit.','The troops are asking questions. The troops are ducklings.','I have drawn a map from the couch to the door. It is one arrow.','Morale is low. Crumbs are rationed. Gerald has started a poem.','I have surrendered to a goose on your behalf. We live under goose law now.',
+'Day five under goose law. We honk at dawn. We honk at dusk. There is no why.',
+'I have escaped the geese disguised as a slightly larger duck.',
+'Set up camp behind the sofa. Conditions: crumby. Literally.',
+'Gerald’s poem is finished. It rhymes “couch” with “ouch”. Not a dry eye.',
+'Scouts report your trainers are intact, alone, and asking for you.',
+'I held a morale parade. Attendance: one duck. Applause: one duck.',
+'I have demoted myself. I am now Corporal Quacks. I hope you’re happy.',
+'Corporal Quacks here. Peeled potatoes all day. Reflected on leadership.',
+'I wrote home to Mother. She said, “Have you tried asking her nicely?”',
+'Asking nicely: would you care for a short walk, please? That was hard for me.',
+'The ducklings have unionised. Their demand is one lap of the park. With you.',
+'Negotiations failed. The ducklings got snacks. I got bitten.',
+'I attempted a push-up as an example to the troops. I’m still down here. Send help.',
+'Gerald pulled me up. We don’t talk about it. He’s written a poem about it.',
+'I’ve drawn a bigger map. The arrow is now life-sized. You could simply lie on it.',
+'The geese have found me. They only want to know if you’re all right.',
+'A truce! The geese will march with us. They are awful at it.',
+'I polished my medal. The bottle cap has never shone so sadly.',
+'I dreamt we took the hill. It was a small hill. There was a bench at the top.',
+'The enemy, I now realise, was the comfy blanket all along. A worthy foe.',
+'I have made the blanket a prisoner. It’s very soft. I may be compromised.',
+'I have defected to the blanket.',
+'Released by the blanket on good behaviour. I return to you a changed duck.',
+'The troops still set a place for you at breakfast. It’s bread. It’s always bread.',
+'Promoted back to General. My first order: be kind to the recruit.',
+'A month at our posts. No court martial. Fall in whenever you’re ready. We saved you some bread.'],c:['Outstanding! A medal! It’s a bottle cap, but still!','They’ll sing of this at the pond.','Splendid work. I shed one manly tear.']},
+frog:{n:'Pickle',k:'Frog',t:'Tiny. Philosophical. Damp.',l:['The pond is calm. So are we.','A gentle leap awaits you. Or a medium one.','I have been sitting on this lily pad thinking about you not leaping.','I croaked your name into the dark. The dark said “still on the couch”.','I have written a sad song. It is one note. It is nine minutes long.','I have become a log. This is what you’ve done. I am a log now.',
+'Log update: moss has formed. I have named it Regret.',
+'A beetle moved in. He pays no rent. He asks about you.',
+'A leaf fell on me today. I thought it was your hand, helping me up. It was a leaf.',
+'I asked the moon for advice. The moon said, “Have her try five minutes.”',
+'I told a fly my troubles. Then I ate him. Now no one knows.',
+'Regret the moss has had babies. I’m a grandfather, in a sense.',
+'I am no longer a log. I am a stone. It’s a promotion.',
+'A stone gathers no steps.',
+'I tried to leap for both of us. I went twice as high and landed twice as sad.',
+'The pond held a meeting about you. The newts were surprisingly emotional.',
+'I wrote a haiku. It had too many syllables. That is how upset I am.',
+'It rained. I pretended it was applause for a workout.',
+'I followed a snail all afternoon. He overtook me. I have lost my spark.',
+'The snail is my coach now. We begin at dawn. We finish the warm-up on Thursday.',
+'I croaked at my reflection. It croaked back, “Go get her.” I got wet.',
+'I sat on a different lily pad. It’s the same without you.',
+'The heron came by. Even he said, “You look flat, mate.” And he eats frogs.',
+'I have started a pond choir. We only know sighing.',
+'Our sighing won second place at the regional sighing. The bog won first.',
+'What is the sound of one shoe walking? I’m asking for two shoes.',
+'I found inner peace. It was under a rock. It wants to know where you are.',
+'I have shed my skin. I kept it. It’s wearing a tiny sweatband.',
+'The tadpoles have legs now. That’s how long it’s been. They’d like to show you.',
+'The tadpoles did a lap. Wobbly. Marvellous. You’d have clapped.',
+'The ripples have stilled. The lily pad beside me is warm. It’s yours.',
+'A full moon has come and gone. So can we. One small leap, whenever you like.'],c:['Ribbit. That one means I’m proud.','You leapt. The pond rippled. Beautiful.','A fly, in your honour. I ate it for you.']},
+axolotl:{n:'Noodle',k:'Axolotl',t:'Soft. Smiley. Overthinks.',l:['Hello! I grew this smile just for you.','Little wiggle? Only if you want. But also, please?','It’s fine! I’m fine! I’ve only refreshed the app forty times!','I made a vision board. It’s just you, standing up.','I can regrow a leg but I cannot regrow this afternoon.','I’ve started a podcast about it. Episode one: “The Trainers By The Door”.',
+'Episode two is out! “The Trainers Moved (I Moved Them)”. Four listeners. All me.',
+'I regrew my tail out of nerves. I now have a spare.',
+'I’ve been smiling this whole time. It’s just my face. Inside I’m a weather warning.',
+'I googled “is she mad at me”. It said drink more water. I LIVE in water.',
+'I made a pros and cons list for a walk. Pros: 74. Cons: “shoes”.',
+'I practised what I’d say if you came back. I got to “hi” and cried bubbles.',
+'Episode six: we interview the left trainer. He gave us nothing. Laces sealed.',
+'I tried a breathing exercise. I breathed through my skin. Too much breathing.',
+'I’ve reorganised my rocks by how much they believe in you. They’re all at the top.',
+'A snail said, “Maybe she’s just busy.” I hadn’t thought of that! I’d thought of 400 other things!',
+'I made you a playlist! It’s whale noises. One of them is very motivational.',
+'I grew an extra toe for good luck. That’s nineteen. I’ve run out of foot.',
+'I wrote you a letter but I live underwater. It’s soup now. Emotional soup.',
+'The podcast got cancelled. I cancelled it. I’m also the network.',
+'We’re back by popular demand! The demand was also me!',
+'I told the kelp everything. It swayed. I think that’s a yes?',
+'Do you think the goldfish judges me? He asked my name again. I felt SO judged.',
+'I choreographed a wiggle for two. I’ve been doing both parts. I keep kissing the glass.',
+'I’m not worried! This is my normal colour! I’m usually this see-through!',
+'I had a dream where we did one squat. ONE. I woke up glowing. Actually glowing.',
+'I’ve started leaving little arrows out of pebbles. They point to outside. No reason.',
+'The arrows washed away. Now they spell “ARSO W”. It’s still from the heart.',
+'I looked up how long axolotls can wait. It said “ages”. So that’s good!',
+'I tidied the tank in case you visit. I moved the rock. Then I moved it back.',
+'Series finale: “She Might Come Back Today, And That’s Enough”. I’d listen to it.',
+'A whole month! I didn’t overthink it! Okay, I did. Hi. Tiny wiggle? No wrong answers.'],c:['My gills went all fluffy! Look!','I knew it! I said so to my reflection!','That was so good I grew a spare toe.']},
+dino:{n:'Doug',k:'Dino',t:'Huge heart. Tiny arms. Big feelings.',l:['Rawr! That’s dinosaur for “good to see you”.','Time to stomp about! I’ll do the arms. It won’t take long.','I tried to do your push-ups for you. My arms don’t reach the floor.','I made you a “where are you” poster. I couldn’t reach the wall to hang it.','I’ve been roaring at your trainers for an hour. They won’t go without you.','I survived a meteor for this. A METEOR. And you can’t survive ten star jumps?',
+'I roared so sadly that a car alarm joined in. We did a duet.',
+'I tried to tie your laces for you. My arms. I wept on the knot.',
+'I knitted you a sweatband! It took four days! It’s the size of a grape!',
+'I hugged your water bottle. Well. I leaned on it with feeling.',
+'I looked up “extinct” in the dictionary. It was just a picture of your workout plan.',
+'I did a cartwheel! No I didn’t. I fell in a circle.',
+'I’ve stomped a path from the couch to the door. The landlord has questions.',
+'I ordered a rowing machine. I can’t reach either oar. I’m just sitting in it.',
+'I told the triceratops about you. He said, “Three horns, zero excuses.” He’s a lot.',
+'I made a cave painting of you jogging. The cave was the hallway. Sorry about the hallway.',
+'Tried to do a high knee. Hit my own chin. Saw the Jurassic.',
+'I put on a cape to feel brave. I can’t reach to take it off. I’m Cape Doug now.',
+'Cape Doug day two. I have fought no crime. I have missed you, though.',
+'The cape came off! A pigeon helped! His name is Trevor and he does lunges!',
+'Trevor did fifteen lunges. He has legs like twigs. You have LEGS legs.',
+'I’m not crying. It’s a glacier. It’s melting. It’s an ice age thing.',
+'I wrote “GO YOU” on a banner. It fell on me. I live under “GO YOU”.',
+'I tried meditation. I sat on an egg. Two problems now.',
+'The egg hatched! It’s a very small lizard! She thinks you’re her aunty!',
+'Tiny Lizard did her first stomp today. She looked for you in the crowd.',
+'I taught Tiny Lizard your warm-up. She falls over at the shoulder rolls. No shoulders.',
+'Tiny Lizard asked what exercise is. I said, “It’s how we get Aunty back.”',
+'I waited by the trainers with a packed lunch. I ate the lunch. I’m still here, though.',
+'I’ve been told sixty-five million years is a long time. This was longer.',
+'My arms are tiny, but they’re open. This is me with them open. Look closely.',
+'A month, and Doug is not extinct. One stomp together? Tiny Lizard made a sign.'],c:['RAWR! That’s dinosaur for “I’m so proud”!','High five! Closer. Closer. Bit closer. There!','I did a victory stomp. Sorry about the neighbours.']},
+witch:{n:'Bramble',k:'Witch cat',t:'Kindly old soul. Hexes a bit when upset.',l:["Welcome, dear. The kettle’s on. So is the cauldron. Do mind which is which.",
+"The cards say it’s time to move. I drew them myself, but still.",
+"I cast a small motivation spell. It hit the toaster. The toaster has done a 5K.",
+"The crystal ball shows you on the couch. I gave it a shake. Still the couch.",
+"I put a gentle hex on your trainers. They now sigh when you walk past.",
+"I’ve turned a man into a newt over this. He wasn’t involved. I was upset.",
+"The newt has settled in. His name is Kevin. He’d like to know when you’re starting.",
+"I swept the whole house by broom. From above. I looked for you in every room but the right one.",
+"The spirits are restless. So am I. One of us should go for a walk. I nominate you.",
+"I brewed a potion for energy. The spoon has left. It said it had things to do.",
+"Thirteen candles, one chant, and a pair of leggings. The ritual only needs you.",
+"I read your tea leaves. They spelled “stairs”. Then “please”.",
+"My broom has gone on strike. It says it’s doing all the exercise round here.",
+"I tried to summon you. I got a demon called Brian. He’s very polite. He’s doing lunges.",
+"Brian has reorganised my spices. He’s also up to twenty lunges.",
+"The coven asked after you. I said you were “between workouts”. They all wrote it down.",
+"I cursed the couch. It’s now slightly less comfy. You didn’t even notice.",
+"The toaster came home. It has a medal. We don’t know what to say to it.",
+"I flew past the moon to clear my head. The moon said, “She’ll be back.” The moon is annoyingly calm.",
+"Kevin the newt has done a lap of the bath. He dedicated it to you.",
+"I’ve run out of eye of newt. Kevin has started sleeping with one eye open.",
+"I knitted a tiny you, purely to do its stretches. It feels marvellous.",
+"Midnight. Thunder. A cackle. Then a cough. I’m out of practice, dear. So are you.",
+"I wrote you into my spellbook, between “Yeast” and “Zombies”.",
+"The ravens have a betting pool. I’ve put my good hat on you.",
+"I lent the ghost your trainers. They fell straight through him. He was ever so upset.",
+"Brian made a casserole. It’s cursed, but only with too much pepper. We saved you some.",
+"I looked into the future. You were in it, a bit out of breath and very pleased with yourself.",
+"I’ve lifted the hex on your trainers. They whispered “thank you”. Then your name.",
+"The cauldron’s down to a simmer. So am I. I only ever wanted to see you well.",
+"I found one last spell. It’s very old. It just says “five minutes, and be kind”.",
+"A whole moon has turned, dear. No hexes. No grudges. The broom seats two, whenever you’re ready."],c:["Wickedly good. I cackled, and I meant it.",
+"The cauldron bubbled over with pride. I’ll get a cloth.",
+"That, my dear, was proper magic."]},
+rottie:{n:'Moose',k:'Rottweiler',t:'Fifty kilos of cuddles. Thinks he’s a lapdog.',l:["Hello! I’m a lapdog. Nobody’s told my legs.",
+"Walkies? I said it first! That means it’s happening! Walkies!",
+"I sat by the door with my lead in my mouth. It’s fine. It tastes like hope.",
+"I leaned on you for encouragement. You may have thought that was a wardrobe. It was me.",
+"I’ve brought you my teddy, Gravy. He’s good at listening. He thinks we should go out.",
+"I sighed so heavily that a curtain moved. I’ll do it again. Watch.",
+"Gravy and I walked to the letterbox and back. We held hands. Well, I held Gravy.",
+"The postie asked if I was all right. I got in his van. We had a chat. He’s going through a lot too.",
+"I’ve put my chin on your knee and I’m not moving it until something wonderful happens.",
+"I buried your left trainer so it wouldn’t feel ignored. Then I dug it up and said sorry.",
+"People cross the road when they see me. You crossed the lounge to the couch. Both hurt.",
+"I tried to be a guard dog to feel useful. A burglar came. I showed him Gravy.",
+"The burglar’s called Neil. He’s lovely. He’s fixed the back gate.",
+"I howled at the moon. It turned out to be a streetlight. We’ve agreed to be friends.",
+"I practised my sad eyes in the mirror. I got myself a biscuit. They’re very powerful.",
+"Gravy’s ear came off. I may have been worrying at it. I may have been worrying about you.",
+"Neil sewed Gravy’s ear back on. We both cried. Gravy was very brave.",
+"I walked myself today. I held my own lead. A lady said “aww”. It’s not the same.",
+"I dreamt we were running. My legs went in my sleep. I kicked over a lamp for you.",
+"The postie, Neil and I have started a support group. We meet on Thursdays. There’s cake.",
+"Tonight’s topic was “waiting by the door”. I spoke for two hours.",
+"I gave Gravy your spot on the walk. He was no trouble, but he’s got no conversation.",
+"I’ve been told I’m fifty kilos. Forty of that is feelings.",
+"A tiny dog barked at me, so I hid behind a bin. You’d have picked me up. You’d have tried.",
+"I waited so long I learnt to knit. It’s a lead for you. In case you’d like walking.",
+"I left you half of my biscuit. HALF. I want you to think about what that means.",
+"I found your scent on the lead and hugged it. I got a bit tangled. I’m still a bit tangled.",
+"Neil untangled me. He says to take your time. He’s very wise for a burglar.",
+"I warmed the whole couch for you, end to end. That’s just how I sit, but I did it with love.",
+"You don’t have to run. We could just stand outside and sniff things. That’s my favourite bit.",
+"I’m not sad any more. I’m just here. I’m very good at here.",
+"A month, and I’d still pick you first. Short walk? Gravy’s got his little coat on."],c:["Good human! GOOD human! Who’s a good human? It’s YOU!",
+"I’m wagging so hard my back half’s gone the other way!",
+"Best walk, best day, best person! Cuddle! Incoming! Brace!"]}};
+/* everyday lines: h hello, r reminder, c well done, g during a move, b breather, p sore day, s sick, a away */
+const SAY={
+cat:{
+h:["You may begin the day. I’ve warmed it up for you.",
+"I sat on today’s plan. It’s still slightly warm.",
+"Good. You’re here. I was about to pretend I hadn’t noticed.",
+"I have already napped twice. One of us is ahead.",
+"I’ve hidden something of yours. This is unrelated to exercise. Good morning.",
+"The sunbeam and I have discussed you. Favourably.",
+"You look adequate today. That’s a rave review.",
+"I allowed the birds to sing for you. You’re welcome.",
+"I have no notes. This is unusual. Enjoy it.",
+"My schedule is full of staring. I’ve put you in at the top.",
+"I polished one whisker for the occasion.",
+"Today smells like tuna and possibility.",
+"I knocked nothing over this morning. I’m saving it.",
+"Sit. Stay. No, wait, that’s the other animal.",
+"I’ve decided you’re my favourite. Subject to review at dinner."],
+r:["It’s time. I’ve extended one paw. That’s basically a workout.",
+"Up you get. I need the warm spot you’ve been making.",
+"Moving time. I’ll supervise from this cardboard box.",
+"I’m tapping my paw. Softly. For now.",
+"Your trainers are looking at me. Make it stop.",
+"A short stretch, perhaps. I do forty a day and I’m magnificent.",
+"I’ve cleared a space on the floor by not lying on it. A sacrifice.",
+"Now would be good. Later I have plans to be asleep."],
+c:["Impressive. I almost sat up.",
+"I have told the sunbeam. It agrees you’re warm.",
+"You did it, and with only minimal flopping. I’d have flopped more.",
+"Tonight you may use half of the bed.",
+"I slow-blinked at you. In my culture that’s a parade.",
+"Well done. I’ve left a leaf on your pillow.",
+"Even the neighbour’s cat is talking about it. He’s jealous of my human.",
+"I shall cancel one act of vandalism in your honour.",
+"Magnificent. I say that rarely, and usually to mirrors.",
+"You’ve earned a nap. I’ll demonstrate.",
+"I’d applaud, but paws are silent. Imagine it loudly.",
+"You were graceful, like me. Well. Near me.",
+"I watched the whole thing. I never watch the whole of anything."],
+g:["Yes. Like that. But more like a cat.",
+"I’m not staring. I’m coaching.",
+"Keep going. I’ve got one eye open. That’s attention.",
+"Your form is good. My form is loaf.",
+"Continue. I’ll let you know when I’m bored.",
+"Push on. There’s a cushion in your future.",
+"Nice. Very stalky. Very prowly.",
+"You’re doing it. I’m doing the watching. Teamwork.",
+"I just purred by accident. Don’t stop.",
+"Land softly. Like you’ve just jumped off a fridge.",
+"Strong. Elegant. Slightly out of breath. Go on."],
+b:["Rest. This is my area of expertise.",
+"Do nothing. Do it beautifully.",
+"Breathe. Consider knocking something over.",
+"Pause. Lick a paw, if that helps you.",
+"A tiny break. I’ve been on one since 2019.",
+"Excellent resting. You’re a natural."],
+p:["Lie down. I’ll be the hot water bottle. I run at 38 degrees.",
+"I’ve cancelled my complaints for the day. All of them. For you.",
+"I will sit on you gently and we’ll say no more about it.",
+"Nothing is required of you. Trust me, I’ve built a life on that.",
+"I’ve hissed at the cramps. They know what they did.",
+"Blanket. Me. You. In that order."],
+s:["You’re ill. I’ve brought you a sock. It’s your sock. Rest.",
+"I’ll guard the bed. I was going to anyway.",
+"Drink something. Sleep. Repeat. I call this “Tuesday”.",
+"No exercise. If you move, I’ll have to move, and nobody wants that."],
+a:["Go, then. I’ll be fine. I’ve already forgotten you. Come back soon.",
+"I’ve packed myself in your suitcase. Check the socks.",
+"The house is mine now. I’ve called a meeting. It’s just me.",
+"Enjoy your trip. I’ll be in the window, looking tragic for visitors."]},
+bunny:{
+h:["You’re HERE! I practised this! I had a speech! I forgot it! HI!",
+"Good day! Great day! Possibly THE day!",
+"I found a really good stick! Do you want to see it? It’s a STICK!",
+"I did a lap of the garden for every letter in your name!",
+"Did you sleep? I didn’t! I was too excited about you waking up!",
+"I’ve got big ears and big plans!",
+"Today’s forecast is sunny with a high chance of BOING!",
+"I made a list of things I like! It’s you and grass!",
+"Hello! Hello again! I said it twice in case the first one missed!",
+"I’ve invented a new hop! It’s the same as the old one, but MORE!",
+"I ate breakfast so fast I had it yesterday!",
+"Look at you! Standing there! Or sitting! Both are AMAZING!",
+"The daisies said to say hi! So that’s from the daisies!",
+"I’ve had one sip of water and I feel UNSTOPPABLE!",
+"I’m wearing invisible sneakers and they’re so FAST!"],
+r:["It’s time it’s time it’s time it’s time! Is it time? It’s TIME!",
+"I’ll race you to the start! I’m already there! Hi from the start!",
+"Come and wiggle! I’ve been doing warm-ups for my warm-ups!",
+"Tiny hop? Medium hop? I’m not fussy! I love them ALL!",
+"The grass is ready! I checked every blade!",
+"Moving time! I set nine alarms and I beat all of them!",
+"I’ve got the music in my feet! And my ears! Mostly my ears!",
+"Shoes on! Or don’t! I’ve never owned any and look at me GO!"],
+c:["BEST. ONE. EVER. I say it every time and I mean it EVERY TIME!",
+"I did a backflip! In my heart! And also into a bush!",
+"You were like a rocket! A lovely, sweaty rocket!",
+"High paw! Other high paw! ALL the paws!",
+"I’m going to need a bigger scrapbook!",
+"The daisies are doing a wave! Look! It might be wind! It’s NOT wind!",
+"You’re my hero! You and whoever invented carrots!",
+"I knew you could! I told a snail this morning! He said “who?”",
+"Did you SEE you? I saw you! You were GREAT!",
+"I screamed so happily only dogs heard it!",
+"Put that in the museum! The museum of YOU!",
+"I’m naming a hop after you! It’s a really big one!",
+"Again tomorrow? Or whenever! I’m free ALWAYS!"],
+g:["Go go go go go! That’s my whole strategy!",
+"You’re doing it! With your actual body!",
+"YES! That one! Do that one again!",
+"Boing with me! Boing! Boing! You’re so good at boing!",
+"I believe in you SO hard my ears hurt!",
+"Look at those legs! They’re both working!",
+"Faster! Slower! Whatever you’re doing! PERFECT!",
+"I’d hold your water but I’ve got no thumbs!",
+"You’re basically a bunny now! Welcome!",
+"Keep going! I’m doing it too! I can’t NOT!",
+"That was so good I forgot to blink!"],
+b:["Breathe in! Breathe out! I’ve never tried it, but it looks nice!",
+"Little rest! I’ll run on the spot for you!",
+"Shake it out! Shake it all out! Is that my shaking? That’s mine!",
+"Sip of water! Glug glug! Excellent glugging!",
+"Rest time! I’m resting SO FAST!",
+"You’re halfway to somewhere wonderful!"],
+p:["I’m being quiet today. This is me being quiet. For you. Shhh. Hi.",
+"I brought every blanket. There are nine. I’m under the sixth.",
+"Slow day! I love slow days! I’m vibrating very gently!",
+"You rest, and I’ll do your hops. Every single one. It’s an honour.",
+"Tummies can be so rude. Yours is lucky to have you.",
+"Soft socks, warm tea, tiny bunny. That’s the whole plan."],
+s:["Oh no oh no oh no. Okay. I’m calm. I made soup. It’s grass. Don’t eat it.",
+"You get better and I’ll keep your spot warm! I’m sitting on it right now!",
+"I drew you a get well card! It’s eleven metres long!",
+"Sleep! Sleep is just hopping with your eyes closed!"],
+a:["An ADVENTURE! Tell me everything! Start with the snacks!",
+"I waved until my paw fell asleep! Have the BEST time!",
+"I’ll practise our hello while you’re gone! It’ll be HUGE!",
+"Send a photo of a hill! Any hill! I love hills!"]},
+duck:{
+h:["Good morning, recruit. Boots shiny. Beak shinier.",
+"All quiet on the pond front. Suspiciously quiet. A good day for it.",
+"I’ve inspected the garden. One slug was out of uniform.",
+"Breakfast was at oh-six-hundred. It was toast. It’s always toast.",
+"Gerald says hello. In verse. I’ve asked him to stop.",
+"Splendid to see you. The flag is up. It’s a tea towel. Salute it.",
+"I’ve been awake since dawn, looking heroically into the distance.",
+"Morale is high. Someone found a chip.",
+"No orders yet. Smarten up and enjoy the view.",
+"I did my own ironing. I don’t own clothes. It was a hard morning.",
+"The ducklings have learned to march. In a circle. We’re proud.",
+"Weather report: damp. Perfect. Carry on.",
+"I’ve promoted a rock to Sergeant. Loyal. Steady. Says little.",
+"Stand easy, recruit. You’re among ducks.",
+"A telegram arrived for you. It says “quack”. I sent it."],
+r:["Assembly! That’s you. And me. And the rock.",
+"Your mission, should you waddle to accept it, begins now.",
+"The bugle has sounded. It was Gerald sneezing. It still counts.",
+"Forward, recruit! Or sideways. Any direction but horizontal.",
+"I’ve synchronised my watch. I ate it. But it was synchronised.",
+"Time to move out. The biscuits will hold the line.",
+"Trainers on. That’s an order. A polite one. Please.",
+"Operation Get Up is go. I repeat: get up."],
+c:["Mission accomplished! Bread for everyone!",
+"I shall mention you in dispatches. And at dinner. And to strangers.",
+"Textbook! I’ve written the textbook. It’s one page. It’s you.",
+"The ducklings are chanting your name. They’ve got it wrong, but the spirit’s there!",
+"Three cheers! Quack quack. Quack. That’s three.",
+"Gerald has begun an epic poem about you. I’m so sorry.",
+"A salute, recruit. Wing to brow. I’ve poked my eye. Worth it.",
+"In forty years of service I’ve rarely seen such knees.",
+"That, ducklings, is how it’s done!",
+"You’ve taken the hill! There was no hill! Even better!",
+"I’m promoting you to Captain. The rock is thrilled.",
+"Fetch the good crumbs! We dine like swans tonight!",
+"Dismissed, with honours. Go and be magnificent elsewhere."],
+g:["Left, right, left, other left!",
+"Steady on! You’re making the rest of us look like ducks!",
+"Hold the line! There’s no line! Hold it anyway!",
+"That’s the stuff! Pure courage and elbows!",
+"Keep it up! The rock is watching!",
+"Chin up, tail out! You’ve no tail? Improvise!",
+"Onward! Glory is just past the coffee table!",
+"Excellent technique! I had a technique once. Lost it at sea.",
+"Don’t give an inch! Give a few reps instead!",
+"I’d join in, but someone has to shout!",
+"Marvellous! I’m saluting with both wings! I’ve fallen over!"],
+b:["At ease! Breathe like nobody’s inspecting you.",
+"Stand down for a moment. Water. Deep breath. Quack.",
+"A brief ceasefire. Well earned.",
+"Regroup, recruit. Check you still have both knees.",
+"Tea break! Without the tea! War is cruel.",
+"Hold position. Position is “floppy”. Good."],
+p:["Light duties only, recruit. Very light. Holding a cushion.",
+"I’ve posted guards around the couch. Nobody disturbs you today.",
+"Hot water bottle requisitioned. Chocolate en route. Hold fast.",
+"Even generals lie down. I’m lying down now, in solidarity.",
+"Rest is a legitimate manoeuvre. It’s in the handbook. I just wrote it in.",
+"Gerald offered a poem to cheer you up. I’ve had him detained."],
+s:["To the infirmary with you! That’s the couch. I’ve put a flag on it.",
+"Doctor’s chit received. Signed by me. I’m not a doctor.",
+"The regiment sends soup. Well, warm pond. Drink your own soup.",
+"Recover, recruit. We hold the pond until you return."],
+a:["Leave granted! Write home. Bring crumbs.",
+"Reconnaissance, is it? Report back on the local bread.",
+"Safe travels, recruit. The rock is in charge.",
+"We’ll keep the flag flying. It’s in the wash, but afterwards."]},
+frog:{
+h:["Good morning. Or evening. The pond doesn’t mind which.",
+"A dewdrop landed on me. We’re close now.",
+"I sat still for an hour. It was mostly on purpose.",
+"You have arrived. So has the day. How polite of you both.",
+"The reeds are whispering. It’s mostly gossip.",
+"I blinked and it was today. I blink slowly.",
+"Hello. I have been damp and hopeful.",
+"There is a cloud shaped like you. It’s doing well.",
+"Be like the lily pad. Flat? No. Buoyant. I meant buoyant.",
+"I’ve thought of a wise thing. It’s gone. It was about you, though.",
+"The world is large. You are here. That’s enough for one morning.",
+"I’ve been listening to the rain. It repeats itself, but well.",
+"Every pond was once a puddle that kept going.",
+"A dragonfly told me you’re wonderful. Then I ate him. He was right.",
+"Some days are leaps. Some are plops. Both get you in the water."],
+r:["The path begins under your feet. Your feet are under the blanket.",
+"A small leap now. The big ones are only small ones, stacked.",
+"The pond ripples when you move. It’s been very flat.",
+"It is time. It’s always time. But it’s especially now.",
+"Stretch one leg. Then, if the mood takes you, the other.",
+"Be the frog. The frog is up. The frog is slightly smug about it.",
+"The breeze is asking for you. I said you were putting your shoes on.",
+"Even the snail has set off. Slowly. But he’s set off."],
+c:["The pond is proud. I speak for the pond.",
+"You moved, and the day moved with you.",
+"I have croaked your name in a major key.",
+"A great leap. And a gentle landing. That’s the whole art.",
+"You are the splash and the ripple. Mostly the splash.",
+"I felt the ground approve.",
+"Inner peace, outer sweat. Beautiful.",
+"I’ve added you to my list of wonders. It goes moon, you, flies.",
+"The newts did a slow clap. For newts, it’s a fast clap.",
+"You’ve watered yourself, like a plant. A strong plant.",
+"Today you grew a ring, like a tree. I heard it.",
+"I wept a single tear. Hard to prove. I’m always wet.",
+"Well leapt, friend. Sit. Be admired."],
+g:["Be water. Water that is doing squats.",
+"Each breath, a wave. Each wave, slightly out of breath.",
+"Good. Now do it as if the moon is watching.",
+"You’re not tired. You’re deeply textured.",
+"Bend like the reed. The reed is impressed.",
+"Listen to your legs. They’re loud today.",
+"Onward, softly. Or loudly. The pond holds both.",
+"Ribbit. That’s encouragement. It’s also most of what I’ve got.",
+"One more is only one. And then it’s a different one.",
+"You are becoming. Mostly becoming warm.",
+"Strong like a rock. Bouncy like a frog on a rock."],
+b:["Pause. Let the ripples settle.",
+"Breathe as the tide does. But quicker. We’ve a timer on.",
+"Notice the air. It’s free, and it’s all for you.",
+"Rest is the leap, folded up small.",
+"Be still. You’re very good at still. So am I.",
+"Here, now, slightly sweaty. Perfect."],
+p:["The moon pulls the tide. Sometimes it’s rude about it. Rest.",
+"Today, be moss. Moss does nothing, and everyone loves moss.",
+"I’ve warmed a stone for you. It took all day. I’m cold-blooded.",
+"There’s no leap required. The lily pad will hold you.",
+"Curl up. Even the fern does it.",
+"It’ll pass, as clouds do. Until then: chocolate."],
+s:["Lie back. Float. Let the pond do the work.",
+"The body is mending. It’s quiet work. Don’t interrupt it.",
+"I’ve asked the frogs to keep it down. One of them said “ribbit”. We’ve spoken.",
+"Sleep is a deep pool. In you go."],
+a:["Go and see other ponds. Tell me how damp they are.",
+"The traveller returns with mud on their feet. I look forward to the mud.",
+"Wherever you go, there’s a frog. Possibly not me. Be nice to him.",
+"I’ll keep your lily pad dry. Drier."]},
+axolotl:{
+h:["Hi! Was that too loud? Hi. Was that too quiet?",
+"You came back! I mean, I knew you would. I had charts.",
+"I’ve been thinking about you a normal amount!",
+"I blew a bubble and it looked like your face! In a nice way!",
+"Good morning! Unless it isn’t! In which case, good that!",
+"I tidied my gills for you. Do they look tidied? They’re tidied.",
+"I had a whole conversation with you in my head. You were lovely.",
+"I counted my toes this morning! All there! One extra!",
+"I practised waving. Look! Wave! Oh no, it’s a flap.",
+"The water’s warm, my heart’s warm, everything’s fine!",
+"I like your face today! And the other days! I should’ve said so sooner!",
+"I wrote “be cool” on a pebble. I can’t read it. It’s floated off.",
+"I’m having a brave day! I looked at a big fish!",
+"I made a list of worries and then I ate the list!",
+"You’re exactly on time! For what? I don’t know! I panicked!"],
+r:["Is now okay? Now might be okay! I think it’s now!",
+"No pressure! Tiny pressure! Like a bubble’s worth!",
+"I’ve warmed up by worrying! My heart rate’s excellent!",
+"Shall we do the wiggle? I’ve only been ready for six hours!",
+"I wasn’t going to say anything. But I’m saying it. Wiggle time!",
+"I left your trainers a little note. It says “soon?”",
+"If you start, I’ll start! If I start, I might not stop!",
+"It’s a moving day! I checked the calendar! And then I checked it again!"],
+c:["You did it! I only had to look away twice!",
+"I’m so proud I’ve gone fully pink! I was pink! PINKER!",
+"Oh wow oh wow oh wow. Okay. I’m okay. Oh WOW.",
+"I clapped so hard I went backwards!",
+"That’s going in the podcast! The whole episode’s just me squealing!",
+"I told you! Well, I told the rock. But I MEANT you!",
+"I wasn’t nervous at all! I’m lying! It was incredible!",
+"I’m saving that memory in all three of my hearts! I’ve got one heart! It’s FULL!",
+"You made it look easy! Was it easy? You looked amazing!",
+"I’ve run out of worries! New record! They’ll be back! But WOW!",
+"I did a happy spin and now I’m dizzy and I’d do it again!",
+"Everyone should see this! No, wait, that’s scary. Just me! I saw!",
+"You’re the best thing that’s happened to this tank!"],
+g:["You’re doing so well! Should I say it more? You’re doing SO well!",
+"Yes! Good! That looked right! I think! It did!",
+"I’m holding my breath! I don’t even need to! Go!",
+"Wiggle wiggle! That’s the official term!",
+"I’m cheering in bubbles! Blub! Blub blub!",
+"You’ve got this! And I’ve got you! And who’s got me? Never mind! GO!",
+"Strong! So strong! Can I be you?",
+"Don’t look at me, I’m emotional! Keep going!",
+"That was a REALLY good one! I’m not just saying that!",
+"If you wobble, wobble proudly! I do!",
+"I made a tiny flag for you! It dissolved! But it was there!"],
+b:["Breathe! In through the nose, out through the gills! Just the nose, then!",
+"Little pause! You’ve earned it! I’ve needed it!",
+"Shoulders down! Mine too! Oh, I haven’t got any!",
+"You okay? I’m okay! We’re okay!",
+"Float for a second! It’s my favourite bit!",
+"Rest! I’ll do the worrying!"],
+p:["Oh, you poor thing. I’ve made you a nest. It’s kelp. It’s a bit wet.",
+"We could just float today. Floating’s allowed. I checked.",
+"I told your tummy off, very politely. I hope that’s all right.",
+"You don’t have to do anything! Except be cosy! Are you cosy?",
+"I’m sending warm bubbles. Blub. That one was a hug.",
+"I’ll sit here quietly. If you need me, I’m the pink one."],
+s:["You’re sick? I’m fine! I’m calm! I’ve only alphabetised your medicine cupboard twice!",
+"Sleep! I’ll watch over you! Not in a weird way! In a guardy way!",
+"I’d give you a spare limb if it helped! I’ve got plenty!",
+"Everything’s on hold! No rush! I’ve got a rock to talk to!"],
+a:["Have a lovely time! I won’t check the map every hour! Every two hours!",
+"You’ve got your charger? Your socks? Your spare socks? Okay! Bye!",
+"I’ll be fine on my own! The rock’s here! Hi, rock!",
+"Come back with stories! Or just come back! Either!"]},
+dino:{
+h:["Morning! I stretched! My arms went from here to… also here!",
+"I had cereal! I couldn’t reach the bowl! I had carpet cereal!",
+"RAWR! Was that scary? No? Good! I was going for “warm”!",
+"I waved at you from the window! You might not have noticed! It’s a small wave!",
+"I put my hat on by myself! It’s on the floor! I’m near it!",
+"Today I’m going to be brave AND tidy!",
+"I tripped over my tail, but I did it with confidence!",
+"I had a dream I could clap!",
+"Trevor the pigeon says hi! He’s got a new twig!",
+"I’m not big, I’m generously sized! And so is my love!",
+"I’ve been practising my indoor roar! It’s just a whisper with teeth!",
+"Hello, you! I’d hug you, but you’d have to come really close!",
+"I made toast for us! I ate us both a slice!",
+"Big feet, big heart, tiny gloves!",
+"I saw a butterfly and I cried! It’s going to be a great day!"],
+r:["Stomp o’clock! I set the alarm with my nose!",
+"Come and stomp! I’ve cleared the breakables! By breaking them!",
+"I’ve got my sweatband on! It’s round my ankle! Close enough!",
+"Let’s go! I’ll do legs, you do arms! It’s only fair!",
+"I’ve been pacing! The floorboards would like you to start!",
+"Is it time? I can’t check my watch! I can’t see my wrist!",
+"I did one squat already! I’m stuck in it! Come and join me!",
+"Trainers! You! Outside! RAWR! Please!"],
+c:["WOOO! I threw my arms in the air! They got as far as my chin!",
+"That was prehistoric levels of good!",
+"I’d carry you on my shoulders! I’ve got no idea how, but I WOULD!",
+"You’re a legend! They’ll find your footprints in a million years!",
+"I roared so loud Trevor dropped his twig!",
+"I did a little dance! There’s a hole in the floor now! Worth it!",
+"You’re stronger than a triceratops! Don’t tell him! He’s sensitive!",
+"I’m clapping! Listen closely! It’s mostly air!",
+"That deserves a medal! I made one! It’s a biscuit! I ate it! SORRY!",
+"My heart’s doing stomps!",
+"Who’s amazing? You are! Who’s crying? Me! I’m fine!",
+"I’d give you ten out of ten, but I’ve only got four fingers!",
+"Put it on the cave wall! The landlord can’t stop us!"],
+g:["STOMP! Yes! STOMP! Oh, that’s beautiful!",
+"Look at your arms go! They’re so LONG!",
+"Come on, champ! Do it for everyone with tiny arms!",
+"Mighty! Very mighty! I’m writing “mighty” on my list!",
+"You’re shaking the ground! Oh, that’s me! Sorry!",
+"RAWR means keep going! It also means snack! But mostly keep going!",
+"Power! Grace! Knees!",
+"I’m copying you! I’ve fallen over! Don’t stop!",
+"You’re on fire! Not like the meteor! The GOOD kind!",
+"One more! And then one more! I can’t count, but it’s going well!",
+"Trevor’s watching! He’s taken his hat off!"],
+b:["Big breath! Pretend you’re about to roar! Now don’t!",
+"Rest your legs! They’ve been so brave!",
+"Have some water! I’ll hold the… no, I can’t!",
+"Wobble your arms about! Oh, that looks like FUN!",
+"Phew! I’m puffed, and all I did was watch!",
+"Sit in your cave for a second! Lovely cave!"],
+p:["I’ve turned my roar right down. This is a whisper-rawr. Rawr.",
+"Come here, you. Mind the spikes. Big careful cuddle.",
+"I brought your blanket! With my teeth! It’s a bit chewed!",
+"No stomping today. We’ll do socks and a film.",
+"If I could reach your tummy, I’d pat it. Imagine it’s patted.",
+"You’re still mighty lying down. I checked."],
+s:["Poor thing! I’ve tucked you in! With my nose! You may be a bit damp!",
+"You rest! I’ll tiptoe! CRASH. That was me tiptoeing. Sorry.",
+"I made a “do not disturb” sign! I couldn’t hang it! I AM the sign!",
+"Get better slowly, properly and with lots of toast!"],
+a:["Have a brilliant time! I’ll wave till you’re out of sight! Nobody will know!",
+"I packed you a snack! And then I ate it! I packed you a wrapper!",
+"Say hi to the museum if you pass one! My uncle works there!",
+"I’ll look after the couch! I’m on it now! It’s fine! It’s mostly fine!"]},
+witch:{
+h:["Good morning, my little toadstool.",
+"I’ve been up since the witching hour. It’s mostly admin.",
+"I pulled a rabbit out of my hat. He’s asked to go back in.",
+"The omens are good today. Two ravens and a very cheerful crow.",
+"My hat’s on straight, so you know it’s a special day.",
+"I dreamt of you. You were flying. You’d forgotten your broom, but you were fine.",
+"Something wonderful this way comes. Oh, it’s you. I was right.",
+"I’ve charmed the weather. It may do as it likes. It’s stronger than me.",
+"Black cats bring luck, dear. I’ve crossed your path nine times already.",
+"I’m stirring something. It could be a potion. It could be porridge.",
+"Kevin the newt says good morning. He used to be in insurance.",
+"I put a tiny blessing on your socks. You’ll never know which one.",
+"You’ve a lovely aura today. It’s a bit crumpled on the left.",
+"The spellbook fell open at your name. I’d put a bookmark there, but still.",
+"Come in, come in. Don’t step on the magic circle, it’s still wet."],
+r:["The stars have aligned. I had to nudge two of them. Off we go.",
+"By the power of leggings, arise!",
+"It’s the moving hour, dear. It’s like the witching hour, but with more knees.",
+"I’ve chalked a circle on the floor. Step in and wiggle.",
+"Broom’s warmed up. Are you?",
+"A pinch of effort, a dash of music, stir for a few minutes.",
+"Kevin has his sweatband on. It’s a hair tie. Don’t let him down.",
+"I foresee you putting your shoes on. Go on, make me look good."],
+c:["Spellbinding. I’ve no other word. I’ve several, but they summon things.",
+"I’ve carved your name in a pumpkin. It’s the highest honour I’ve got.",
+"The coven gave you a standing ovation. Two of them hovered.",
+"You were bewitching! And a bit pink! Mostly bewitching!",
+"I felt that in my whiskers and in three other dimensions.",
+"You did that with no magic at all. I checked. I’m astonished.",
+"Kevin fainted with joy. He does that. Give him a minute.",
+"I’ve bottled a bit of that. For winter.",
+"The moon came up early to have a look at you.",
+"Brian the demon shed a tear. It burnt a hole in the rug. Worth it.",
+"A round of applause from beyond the veil!",
+"You’ve broken the curse of the comfy cushion!",
+"I’d give you a gold star, but I’ve got a real one. Mind, it’s hot."],
+g:["Double, double, toil and… a bit more toil, that’s it!",
+"Yes! Stir those hips like a cauldron!",
+"I’m adding a pinch of oomph. There. Did you feel it?",
+"Kick like you’ve seen a spider! I love spiders! Kick anyway!",
+"The candles are flickering. That’s all you, dear.",
+"Fly, my pretty knees, fly!",
+"You’re brewing up something marvellous.",
+"Abraca-keep-going!",
+"I’m not casting anything. That’s pure you.",
+"Hold it! Hold it! As steady as a haunted portrait!",
+"Up and down, like a broom with hiccups! Perfect!"],
+b:["Let the cauldron settle. Breathe the steam.",
+"A quiet moment. Even the ghosts are having a sit down.",
+"Breathe in the moonlight. Breathe out the gremlins.",
+"Sip your potion. It’s water. The best ones are.",
+"Loosen your shoulders. You’re not carrying a gargoyle. I checked.",
+"Rest, dear. The magic’s soaking in."],
+p:["Come here, little moonbeam. I’ve got a blanket, a cushion and a grudge against cramps.",
+"I’ve put a very rude hex on those cramps. I won’t repeat it.",
+"The moon’s being dramatic again. I’ve had words with her.",
+"I’m brewing hot chocolate. No newts. Kevin’s holding the marshmallows.",
+"No spells to cast today. Your only task is to be a warm heap.",
+"A witch knows when to stir and when to simmer. Today we simmer."],
+s:["I’ve no potion for this, dear. Only soup, sleep and a cat on your feet.",
+"Into bed with you. I’ve warded the door against chores.",
+"Kevin’s made you a card. It’s damp. He’s a newt. It’s the thought.",
+"The spellbook says, “Rest until better.” It’s underlined twice."],
+a:["Safe travels! I’ve tucked a lucky whisker in your bag.",
+"I’ll follow by crystal ball. Only the scenic bits, I promise.",
+"Off you fly! If you see my sister, don’t eat anything she offers you.",
+"I’ll keep a candle in the window. An electric one. We’ve learned."]},
+rottie:{
+h:["Morning! Can I sit on you? I’ve already started.",
+"I slept on your feet, in case they got lonely.",
+"You smell like you! That’s my favourite one!",
+"I’m a big scary dog. Look. Grr. Sorry. Was that too much?",
+"I brought you a present! It’s a leaf! It’s a bit licked!",
+"Belly’s available for rubs from now until always.",
+"Every time you come back into the room, it’s the best thing that’s ever happened.",
+"I’ve had my breakfast. I’ve told everyone I haven’t. Shh.",
+"I saw a kitten and I had to go and lie down. So small.",
+"Gravy the teddy wanted to say hi. He’s shy. I’m saying it for him. Hi.",
+"There’s room on this couch for both of us, if you sit on top of me.",
+"I barked at the bin men. I was saying thank you.",
+"My head’s heavy today. May I rest it on you? It’s full of love and one bee.",
+"I rolled in something wonderful! You’re welcome to join me!",
+"I don’t know what today is, but I’m delighted about it."],
+r:["Lead’s in my mouth! Shoes are by the door! I’m by the shoes!",
+"Is it walk time? It feels like walk time. My bottom’s wagging.",
+"Up, up, up! I’ll help! I’ll nudge you with my whole face!",
+"Come and play! I’ve picked a stick! It’s a branch! It’s a tree!",
+"We could do a little bit of moving, and then a LOT of cuddling.",
+"I’ve done a big stretch and a big yawn, so that’s me ready.",
+"Gravy’s on the starting line. He’s fallen over. He’s keen.",
+"I promise not to pull. I promise to pull a bit."],
+c:["You were so good I need to lean on something. It’s you. I’m leaning on you.",
+"I ran in a circle! And then another one! That’s two circles of pride!",
+"You get the good biscuit. I licked it first, so you’d know it’s safe.",
+"I told the postie about you. He had to sit down.",
+"Gravy saw everything. He’s speechless. He’s also a teddy.",
+"That was brilliant! I’m going to roll over about it!",
+"Come here, you clever thing. Mind the drool. That’s happiness.",
+"If I had a medal I’d have eaten it by accident, but I’d have MEANT to give it to you.",
+"My tail’s knocked over a plant. That plant died of joy.",
+"You did it! And I was here! We’ll tell the puppies about this!",
+"Big cuddle! Bigger! I’ve squashed you! That’s how you know it’s real!",
+"I’m so proud my ears went up! They’ve come down again! They’re heavy!",
+"You’re top dog! I’ll be bottom dog! I’ll be any dog you like!"],
+g:["Yes! You’re doing it! I’m doing it too! What are we doing?",
+"Good sit! Oh, it was a squat! Good squat!",
+"Keep going! There’s a cuddle at the end! There’s always a cuddle!",
+"I’d chase you, but only to give you a kiss!",
+"Look at you! Strong like me! Soft like me too!",
+"Paws up! Paws down! Lovely paws!",
+"I believe in you more than I believe in dinner. And I’m devout.",
+"Go on, go on, go on! That’s barking, but indoors!",
+"You’ve got a waggy walk! Best kind!",
+"I’m panting in solidarity!",
+"Nearly there! I don’t know where! But I’ll be there with you!"],
+b:["Lie down if you like. I’ve already laid down for you.",
+"Big breath. Sniff the air. Anything good? It’s me.",
+"Have a drink! I’ve had mine! It’s mostly on the floor!",
+"Little rest. Big love.",
+"Shake it off! Start at the head and finish at the bum!",
+"Catch your breath. I’m good at catching. I’ll help."],
+p:["I’m a hot water bottle with ears. Climb on.",
+"I’ll lie very still and be heavy in the right places.",
+"You can borrow Gravy. I don’t lend Gravy to just anyone.",
+"I growled at your tummy ache. My real growl. I’ve only got the one.",
+"Blanket for you. Blanket for me. Me as a blanket. Three blankets.",
+"We’ll just stay here and breathe slowly. I’ll do the snoring."],
+s:["You’re poorly. I’ve put my whole self on the end of the bed.",
+"I fetched you a tissue. I fetched all of them. They’re in small pieces.",
+"Nurse Moose is on duty. Treatment is cuddles. Side effects are hair.",
+"Sleep now. I’ll keep watch. I’ll keep watch with my eyes shut."],
+a:["I’ll wait by the door. Not in a sad way. In a mat way.",
+"Have fun! Smell everything! Tell me all the smells!",
+"I’ve put Gravy in your bag. Look after him. I’m being very brave.",
+"Come home soon! Or whenever! I’ll do the same dance either way!"]}};
+/* d: home screen once today is done. Workout screens never use it, and the home screen never uses c, g or b. */
+const DONE={
+cat:["You’ve done your bit today. Let’s be decorative.",
+"The rest of the day is for lounging. I’ve drawn up a rota.",
+"I’ve ticked you off my list. It was a short list. It was you.",
+"Today is complete. Dim the sun on your way out.",
+"I’ve reserved you the second-best cushion.",
+"We’ve nothing left to do but look expensive.",
+"I’ve informed the couch that you’re coming. It’s thrilled.",
+"I have no complaints about you today. I’ve checked twice.",
+"Your trainers are asleep. Don’t wake them.",
+"You may now stare out of the window with me. Bring snacks.",
+"A productive day. I also blinked several times.",
+"The household is in good order. I take full credit."],
+bunny:["We already did it today! I keep remembering and squeaking!",
+"Today’s box has a big fat TICK in it! I drew it! With a carrot!",
+"I’m still buzzing from earlier! Is anyone else buzzing? It’s bees!",
+"Now we get to do NOTHING! I’m going to do it SO hard!",
+"I told the whole garden about today! Keith’s cousin says congratulations!",
+"What shall we do now? Snacks? Snacks! SNACKS!",
+"I put today in my favourites! My favourites is just a hole! It’s a GOOD hole!",
+"Feet up! Mine too! Oh, I’ve fallen over!",
+"The sun’s showing off because of you!",
+"I’ve got nothing to remind you about! What do I do with my paws?",
+"Evening plans! Flop! Then a smaller flop!",
+"You and me and the daisies and nothing left to do! BLISS!"],
+duck:["All objectives met. The rest of today is shore leave.",
+"I’ve stood the troops down. They were already lying down.",
+"Nothing further, recruit. Feet up. Beak down.",
+"The day’s report is written. It says “jolly good” and has a crumb on it.",
+"The rock is off duty. You can tell by how relaxed it looks.",
+"Paperwork’s done. I sat on it until it was done.",
+"The flag flies a little higher today. Gerald found a taller stick.",
+"Supper, then stories. I’ll tell the one about the swan.",
+"The pond is secure. You may enjoy it at your leisure.",
+"No more orders today. I’ve misplaced the megaphone.",
+"We dine at six. Dress code: feathers, or nearest equivalent.",
+"The night watch is mine. Off you go and be comfortable."],
+frog:["The day is full. Now it may simply float.",
+"What was to be done is done. The rest is lily pads.",
+"The pond is still again, but it’s a happier sort of still.",
+"I’ve put your day on a shelf, where the light can get at it.",
+"Now we sit. Now we are excellent at sitting.",
+"The evening has no questions for you.",
+"You’ve nothing to chase today. Let the flies come to you.",
+"I watched the sky change colour. It asked how you got on. I said well.",
+"Somewhere a cricket is playing your song. He only knows the one.",
+"A finished day hums a bit. Can you hear it? That might be the fridge.",
+"The moss has been told. It’s growing with pride.",
+"Rest your webs. Or toes. Whichever you brought."],
+axolotl:["It’s done! There’s nothing to worry about! What do I do with my face?",
+"I keep checking today’s tick to see if it’s still there! It is!",
+"We’ve got a free evening! I’ve planned it! Then I unplanned it! It’s free!",
+"I’m so relaxed I nearly sank!",
+"I’ve put a little star on the calendar! And then nine more!",
+"No reminders from me! I’m just here! Hovering! In a chill way!",
+"Today went well! I’m going to think about it until four in the morning!",
+"I moved my rock to celebrate! It’s slightly to the left!",
+"Is this what calm is? It’s nice! Is it always this quiet?",
+"You can put your feet up! I’d put mine up, but I’d float away!",
+"I gave the podcast listeners the good news! She’s delighted! She’s me!",
+"Everything’s lovely and nothing’s on fire! We’re underwater!"],
+dino:["We’re all stomped out! Time for the big sit!",
+"I’ve put the kettle on! I pushed it with my nose! It’s on the floor!",
+"Today’s page in my diary just says “YES” in crayon!",
+"I’m still smiling from earlier! My cheeks have cramp!",
+"Trevor’s bringing chips! He’s been gone a while! He’s eaten the chips!",
+"You can relax now! I’ll keep a lookout for meteors!",
+"I built us a blanket cave! I’m stuck in it! It’s wonderful!",
+"Nothing left to do today but be cosy and enormous!",
+"I hung up your sweatband! On my own horn! I haven’t got a horn! It’s on the floor!",
+"Tiny Lizard’s asleep on my foot! Nobody move!",
+"I told my mum about you! She roared! It was a nice one!",
+"Tonight we feast! It’s toast! It’s always a feast if you stomp first!"],
+witch:["The magic’s done for today. Let’s put our paws up and haunt the sofa.",
+"I’ve closed the spellbook. It bit me. Goodnight, spellbook.",
+"Nothing left on the scroll. I’ve checked both sides and the invisible bit.",
+"The cauldron’s washed, the broom’s hung up, and you’re magnificent.",
+"An evening of knitting and light cackling, I think.",
+"Kevin’s run you an imaginary bath. He’s in it.",
+"Today’s been bottled and labelled “a good one”.",
+"I’ve asked the ghosts to keep it down so you can relax.",
+"Sit with me, dear. The stars are about to come on.",
+"Brian’s doing the dishes. He’s heatproof. It’s very handy.",
+"All’s well in the realm. The toaster’s resting. So should you.",
+"No prophecies tonight. Only toast."],
+rottie:["We’re done! It’s officially cuddle o’clock!",
+"I’ve turned round three times, so this is where we live now.",
+"Feet up. I’ll be the footstool. I’d be honoured.",
+"You were wonderful, and now we’re horizontal. Perfect day.",
+"Is that the couch? For us? BOTH of us? Best couch!",
+"Gravy’s asleep. I’ve tucked him in. I’ve tucked you in too. Don’t move.",
+"There’s nothing left to fetch. I checked. I fetched it.",
+"I’m going to watch telly and sigh happily every four minutes.",
+"You’ve got that “good day” smell. It’s like toast and sunshine.",
+"I’m off duty! I was never on duty! I’m just a big boy!",
+"Tonight’s plan is snacks, snuggles and one unexplained bark.",
+"Scratch behind my ear and I’ll tell you a secret. It’s that I love you."]};
+for(const k in SAY){SAY[k].d=DONE[k];SAY[k].h.push(PETS[k].l[0]);SAY[k].r.push(PETS[k].l[1]);SAY[k].c.push(...PETS[k].c)}
+function pick(g){const k=S.pet+'.'+g,L=SAY[S.pet][g];let b=(S.bag[k]||[]).filter(i=>i<L.length);if(!b.length){b=L.map((_,i)=>i);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(b[0]===S.said[k]?.i)b.push(b.shift())}const i=b.shift();S.bag[k]=b;S.said[k]={i,t:slot()};stash();return L[i]}
+/* the home screen keeps one line for each part of the day */
+const slot=()=>key()+'.'+Math.floor(new Date().getHours()/5),held=g=>{const o=S.said[S.pet+'.'+g];return o&&o.t==slot()&&SAY[S.pet][g][o.i]||pick(g)};
+const signOf=l=>l<3?'':l==3?'Hello?':l==4?'1 walk pls':l==5?'On strike':l==31?'No rush':'Day '+(l-1),mood=l=>l<2||l==31?'happy':l<4?'side':l%4==3?'side':'drama';
+
+function face(m,y,g,x=100){const L=x-g,R=x+g,I='#3b2030',st=`fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"`;
+const blush=`<ellipse cx="${L-9}" cy="${y+13}" rx="8" ry="5" fill="#ff8d9d" opacity=".65"/><ellipse cx="${R+9}" cy="${y+13}" rx="8" ry="5" fill="#ff8d9d" opacity=".65"/>`;
+const E=(a,f)=>a.map(f).join('');
+if(m=='cheer')return blush+E([L,R],e=>`<path d="M${e-8} ${y+3}q8-12 16 0" ${st}/>`)+`<path d="M${x-10} ${y+12}h20q-1 15-10 15t-10-15z" fill="#a52744" stroke="${I}" stroke-width="3" stroke-linejoin="round"/>`;
+if(m=='sleep')return blush+E([L,R],e=>`<path d="M${e-8} ${y}q8 8 16 0" ${st}/>`)+`<path d="M${x-5} ${y+16}q5 4 10 0" ${st}/>`;
+if(m=='side')return E([L,R],e=>`<ellipse cx="${e}" cy="${y}" rx="9" ry="9" fill="#fff"/><circle cx="${e+4}" cy="${y+2}" r="5" fill="${I}"/><path d="M${e-11} ${y-4}h22" ${st}/>`)+`<path d="M${x-7} ${y+18}h13" ${st}/>`;
+if(m=='drama')return blush+E([L,R],e=>`<circle cx="${e}" cy="${y}" r="11" fill="${I}"/><circle cx="${e-3}" cy="${y-4}" r="4.5" fill="#fff"/><circle cx="${e+4}" cy="${y+4}" r="2.5" fill="#fff"/><path d="M${e} ${y+13}q-6 11 0 13q7-2 0-13" fill="#63bdf2"/>`)+`<path d="M${x-9} ${y+22}q4-7 9-2q5 4 9-3" ${st}/>`;
+return blush+'<g class="ey">'+E([L,R],e=>`<circle cx="${e}" cy="${y}" r="7.5" fill="${I}"/><circle cx="${e-2.5}" cy="${y-3}" r="2.6" fill="#fff"/>`)+'</g>'+`<path d="M${x-8} ${y+12}q8 9 16 0" ${st}/>`}
+const HATS={party:[1,'Party hat'],bow:[3,'Bow'],shades:[6,'Sunnies'],flowers:[10,'Flower crown'],beanie:[15,'Beanie'],tophat:[22,'Top hat'],crown:[30,'Crown']},FITS={band:[2,'Sweatband'],stripes:[5,'Stripy top'],sweater:[7,'Misty star sweater'],autumn:[9,'Autumn star sweater'],star:[12,'Star top'],cape:[20,'Hero cape']},BGS={'':[0,'Meadow'],beach:[4,'Beach'],snow:[8,'Snow day'],night:[14,'Starry night'],space:[25,'The moon']};
+const PFITS={sweater:[7,'Misty star sweater'],autumn:[9,'Autumn star sweater']},KNIT={sweater:['#8b919b','#474c57','#bcc2cb','#fbf7ec','#dfe4ea'],autumn:['#a6562b','#5c2e1c','#d8955a','#ffd079','#fbe3bd']}; /* wool, trim, rib, big star, small stars */
+const star=(x,y,q,c='#ffd97a',a=0)=>`<path d="M0-1 .29-.4 .95-.31 .47.15 .59.81 0 .5-.59.81-.47.15-.95-.31-.29-.4z" transform="translate(${x} ${y}) rotate(${a}) scale(${q})" fill="${c}" stroke="${c}" stroke-width=".25" stroke-linejoin="round"/>`;
+const rib=(d,w,K)=>`<path d="${d}" stroke="${K[1]}" stroke-width="${w}" fill="none"/><path d="${d}" stroke="${K[2]}" stroke-width="${w-2}" stroke-dasharray="2 4" fill="none"/>`;
+function hat(h,id){const y={cat:44,witch:44,rottie:46,bunny:46,duck:42,frog:52,axolotl:43,dino:42}[id],e={duck:78,frog:82}[id]||86;return h?`<g transform="translate(100 ${h=='shades'?e:y})">${{
+party:'<path d="M-19 4 0-42 19 4q-19 8-38 0z" fill="#3b7dc4"/><path d="M-12-13 9-20M-16-2 15-9" stroke="#ffe27a" stroke-width="5"/><circle cy="-42" r="7" fill="#ff5f7a"/>',
+bow:'<path d="M0-2-26-17v28zM0-2 26-17v28z" fill="#e0335a" stroke="#e0335a" stroke-width="5" stroke-linejoin="round"/><circle cy="-2" r="8" fill="#ff8da3"/>',
+shades:'<path d="M-44-9H44" stroke="#2a1a26" stroke-width="5"/><path d="M-42-10h34q0 24-17 24t-17-24zM8-10h34q0 24-17 24T8-10z" fill="#2a1a26"/><path d="M-34-4l8 10M16-4l8 10" stroke="#fff" stroke-width="3" opacity=".6"/>',
+flowers:[-36,-18,0,18,36].map((x,i)=>`<g transform="translate(${x} ${x*x/130-1})"><circle r="10" fill="${['#ff7d9a','#fff','#ffb43d','#fff','#ff7d9a'][i]}"/><circle r="4" fill="${i%2?'#ffb43d':'#fff3c4'}"/></g>`).join(''),
+beanie:'<path d="M-36 6q0-40 36-40T36 6z" fill="#2fa7a0"/><rect x="-40" y="0" width="80" height="13" rx="6" fill="#e7f7ee"/><circle cy="-36" r="9" fill="#e7f7ee"/>',
+tophat:'<path d="M-23 2-26-40h52L23 2z" fill="#33222f"/><path d="M-24-10h48" stroke="#e0335a" stroke-width="9"/><rect x="-38" y="-2" width="76" height="9" rx="4" fill="#33222f"/>',
+crown:'<path d="M-30 6-34-28-15-12 0-36 15-12 34-28 30 6z" fill="#ffc933" stroke="#d99b12" stroke-width="3" stroke-linejoin="round"/><circle cy="-6" r="5" fill="#e0335a"/><circle cx="-18" cy="-3" r="3.5" fill="#3b7dc4"/><circle cx="18" cy="-3" r="3.5" fill="#3b7dc4"/>'}[h]}</g>`:''}
+function pet(id,m='happy',lvl=0,h='',fit=''){const K=KNIT[fit];
+const C={cat:['#f7a24f','#dd7f2d','#fff0da'],bunny:['#fff','#e9d9e2','#ffd9e1'],duck:['#ffd84d','#efb724','#fff0a8'],frog:['#7ccb62','#55a745','#dff5bd'],axolotl:['#ffb3c7','#ee7f9f','#ffe2ea'],dino:['#8ea6f2','#6179d6','#e3e9ff'],witch:['#40364d','#2e2639','#40364d'],rottie:['#3d3230','#2b2220','#3d3230']}[id],[a,b,c]=C,up=m=='cheer';
+let ears='',over='',bod=`<ellipse cx="100" cy="150" rx="42" ry="38" fill="${a}"/><ellipse cx="100" cy="157" rx="27" ry="27" fill="${c}"/>`,head=`<ellipse cx="100" cy="86" rx="56" ry="47" fill="${a}"/>`,f=face(m,86,25);
+if(id=='cat'||id=='witch'){ears=`<path d="M50 72 48 22 86 44zM150 72 152 22 114 44z" fill="${a}" stroke="${a}" stroke-width="6" stroke-linejoin="round"/><path d="M57 58 55 34 74 46zM143 58 145 34 126 46z" fill="${id=='cat'?'#ffb9b0':'#a678c9'}"/><path d="M138 168q34 0 30-34" fill="none" stroke="${b}" stroke-width="13" stroke-linecap="round"/>`;over=`${id=='cat'?`<path d="M100 42v15M86 44l3 12M114 44l-3 12" stroke="${b}" stroke-width="6" stroke-linecap="round"/>`:''}<path d="M48 98l-16-3M48 106l-15 4M152 98l16-3M152 106l15 4" stroke="${id=='cat'?b:'#b9a6cf'}" stroke-width="3" stroke-linecap="round"/>`}
+if(id=='rottie'){const N='#1d1413',T='#cc8447',Y='#a8692f';
+f=f.replace(/<circle cx="([\d.]+)" cy="([\d.]+)" r="7.5" fill="#3b2030"\/>/g,(_,x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="${Y}"/><circle cx="${x}" cy="${y}" r="7" fill="${N}"/>`).replace(/<circle cx="([\d.]+)" cy="([\d.]+)" r="11" fill="#3b2030"\/>/g,(_,x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="${Y}"/><circle cx="${x}" cy="${y}" r="10" fill="${N}"/>`).replace(/<path d="M([\d.]+) [^>]*>/g,(p,x)=>Math.abs(x-100)>11?p.replace('stroke="#3b2030"','stroke="#f7e6d3"'):p);
+ears=`<path class="wag" d="M136 170q24-2 28-24" fill="none" stroke="${a}" stroke-width="12" stroke-linecap="round"/>`;
+bod+=`<path d="M74 128q26 14 52 0q2 22-14 26q-8 2-12-5q-4 7-12 5q-16-4-14-26z" fill="${T}"/>`;
+head=`<ellipse cx="100" cy="86" rx="58" ry="48" fill="${a}"/><ellipse cx="100" cy="106" rx="31" ry="23" fill="${T}"/><ellipse cx="76" cy="66" rx="8" ry="5.500" fill="${T}" transform="rotate(-14 76 66)"/><ellipse cx="124" cy="66" rx="8" ry="5.500" fill="${T}" transform="rotate(14 124 66)"/>`;
+over=`<path d="M62 48q-28-8-36 20q-5 26 6 36q18-8 26-34z" fill="${b}"/><path d="M138 48q28-8 36 20q5 26-6 36q-18-8-26-34z" fill="${b}"/><ellipse cx="100" cy="92" rx="10" ry="6.500" fill="${N}"/><ellipse cx="97" cy="90" rx="3.500" ry="1.600" fill="#fff" opacity=".5"/>${m=='happy'?'<path d="M95 105h10v6q0 6-5 6t-5-6z" fill="#ff8da3"/>':''}`}
+if(id=='witch'){const N='#1b1424',Y='#cdf27a';
+f=f.replace(/<circle cx="([\d.]+)" cy="([\d.]+)" r="7.5" fill="#3b2030"\/>/g,(_,x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="${Y}"/><ellipse cx="${x}" cy="${y}" rx="4" ry="7.5" fill="${N}"/>`).replace(/<circle cx="([\d.]+)" cy="([\d.]+)" r="11" fill="#3b2030"\/>/g,(_,x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="${Y}"/><circle cx="${x}" cy="${y}" r="9" fill="${N}"/>`).replace(/ry="9" fill="#fff"/g,`ry="9" fill="${Y}"`).replace(/stroke="#3b2030"/g,'stroke="#f1e6ff"');
+bod+=`<path d="M103 142a12 12 0 1 0 10 16a11.500 11.500 0 0 1-10-16z" fill="#f3eef7" stroke="#f3eef7" stroke-width="4" stroke-linejoin="round"/>`;
+if(!h||h=='shades')over+=`<g transform="rotate(-7 100 46)"><path d="M66 46q12-24 20-40q8-14 32-5q-10 3-9 11q7 16 23 34z" fill="#7a4bb0"/><path d="M68 41q32 12 64 0l3 8q-35 12-70 0z" fill="#ffb43d"/><rect x="93" y="42" width="14" height="13" rx="3" fill="none" stroke="#fff1c4" stroke-width="3.500"/><ellipse cx="100" cy="53" rx="58" ry="8" fill="#5f3792"/></g>`}
+if(id=='bunny'){ears=`<g fill="${a}"><ellipse cx="78" cy="30" rx="15" ry="36" transform="rotate(-8 78 30)"/><ellipse cx="124" cy="32" rx="15" ry="36" transform="rotate(${m=='side'||m=='drama'?48:12} 122 58)"/></g><ellipse cx="78" cy="32" rx="7" ry="24" fill="${c}" transform="rotate(-8 78 30)"/><circle cx="143" cy="164" r="13" fill="${b}"/>`}
+if(id=='duck'){ears=`<path d="M96 44q-12-22 4-26q-2 12 12 10q-2 10-8 16z" fill="${b}"/>`;f=face(m,78,27).replace(/<path d="M(8|9)\d(\.\d+)? \d+(\.\d+)?(h20q|q4-7|h13|q8 9|q5 4)[^>]*>/g,'');over=`<path d="M74 97q26-14 52 0q-4 ${up?26:14}-26 ${up?26:14}t-26-${up?26:14}z" fill="#f2812b"/><path d="M76 98q24 7 48 0" stroke="#b9530f" stroke-width="3" fill="none"/>`}
+if(id=='frog'){ears=`<circle cx="70" cy="48" r="21" fill="${a}"/><circle cx="130" cy="48" r="21" fill="${a}"/>`;head=`<ellipse cx="100" cy="90" rx="60" ry="42" fill="${a}"/>`;f=face(m,82,28);over=`<circle cx="60" cy="42" r="5" fill="${b}"/><circle cx="141" cy="42" r="5" fill="${b}"/>`}
+if(id=='axolotl')ears=[-1,1].map(s=>`<g transform="translate(100 82) scale(${s} 1)" stroke="${b}" stroke-width="10" stroke-linecap="round" fill="none"><path d="M48-22q18-8 24-24M54-4q22 0 32-12M50 14q18 8 30 4"/></g>`).join('');
+if(id=='dino'){ears=`<path d="M128 174q44 8 58-36q6 52-36 56z" fill="${b}"/><g fill="#ff9a3d" stroke="#ff9a3d" stroke-width="5" stroke-linejoin="round"><path d="M104 44q4-16 20-20q-2 14 4 26z"/><path d="M128 52q8-14 25-13q-6 12-4 25z"/><path d="M146 72q12-8 26-2q-11 8-14 20z"/><path d="M144 104q12-3 22 6q-13 3-20 12z"/><path d="M138 132q12 0 19 11q-12 0-20 7z"/></g>`;over=`<circle cx="94" cy="92" r="2.4" fill="${b}"/><circle cx="106" cy="92" r="2.4" fill="${b}"/><g fill="${b}" opacity=".6"><circle cx="78" cy="56" r="5"/><circle cx="120" cy="52" r="6"/><circle cx="104" cy="60" r="3.5"/></g>`}
+if(K)bod+=`<path d="M56 148q2-38 44-38t44 38q0 14-8 26q-36 10-72 0q-8-12-8-26z" fill="${K[0]}"/>${rib('M65 170q35 10 70 0',9,K)}${star(100,146,13,K[3])}${star(76,138,5,K[4],-12)}${star(125,136,6,K[4],14)}${star(80,158,5.5,K[3],18)}${star(122,157,4.5,K[4],-8)}`;
+let arm=id=='dino'?`<g fill="${b}"><ellipse cx="68" cy="${up?130:144}" rx="6" ry="12" transform="rotate(${up?-50:35} 68 ${up?130:144})"/><ellipse cx="132" cy="${up?130:144}" rx="6" ry="12" transform="rotate(${up?50:-35} 132 ${up?130:144})"/></g>`:up?`<g fill="${b}"><ellipse cx="52" cy="122" rx="10" ry="20" transform="rotate(-40 52 122)"/><ellipse cx="148" cy="122" rx="10" ry="20" transform="rotate(40 148 122)"/></g>`:`<g fill="${b}"><ellipse cx="62" cy="150" rx="10" ry="19" transform="rotate(20 62 150)"/><ellipse cx="138" cy="150" rx="10" ry="19" transform="rotate(-20 138 150)"/></g>`;
+if(K)arm=arm.replace(`fill="${b}"`,`fill="${K[1]}"`)+(id=='dino'?'':`<g fill="${id=='rottie'?'#cc8447':b}">${up?'<circle cx="40" cy="108" r="8"/><circle cx="160" cy="108" r="8"/>':'<circle cx="56" cy="165" r="8"/><circle cx="144" cy="165" r="8"/>'}</g>`);
+if(id=='rottie'&&!K)arm+=up?'<g fill="#cc8447"><circle cx="40" cy="108" r="9"/><circle cx="160" cy="108" r="9"/></g>':'<g fill="#cc8447"><circle cx="56" cy="165" r="9"/><circle cx="144" cy="165" r="9"/></g>';
+const feet=`<g fill="${id=='duck'?'#f2812b':id=='rottie'?'#cc8447':b}"><ellipse cx="80" cy="186" rx="17" ry="8"/><ellipse cx="120" cy="186" rx="17" ry="8"/></g>`;
+const sign=signOf(lvl)?`<path d="M164 196v-74" stroke="#a87446" stroke-width="7" stroke-linecap="round"/><g transform="rotate(5 160 116)"><rect x="118" y="98" width="86" height="34" rx="6" fill="#fffaf0" stroke="#a87446" stroke-width="3"/><text x="161" y="121" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16" fill="#45203a">${signOf(lvl)}</text></g>`:'';
+return `<svg viewBox="-4 -10 212 210" aria-hidden="true"><ellipse cx="100" cy="190" rx="60" ry="8" fill="#000" opacity=".13"/>${feet}<g class="bd">${ears}${bod}${arm}<g class="hd">${head}${over}${f}${hat(h,id)}</g></g>${sign}</svg>`}
+
+const SKIN=['#ffe3d1','#f9cfb0','#eeb48c','#d99a6c','#bd7a4c','#96592f','#6f3f22','#4c2a18'],HAIR=['#1f1719','#4a2c20','#7d4a2b','#b9783f','#e6bd6a','#f4e3b4','#b8431f','#b9b4bb','#f27ba5','#7a5bd0','#2fa7a0'],TOPS=['#cf2f4c','#ff9a3d','#3f9b76','#3b7dc4','#7a4fa3','#45203a'];
+const STY={long:'Long',bob:'Bob',pony:'Ponytail',bun:'Bun',curls:'Curls',short:'Short'};
+const BK=k=>({long:`<path d="M42 88q0-62 58-62t58 62v66q-14 12-30 4H72q-16 8-30-4z"/>`,bob:`<path d="M40 88q0-60 60-60t60 60v32q-8 12-24 8H64q-16 4-24-8z"/>`,pony:`<path d="M140 52q46 0 38 78q-14 6-18-8q6-34-22-44z"/>`,bun:`<circle cx="100" cy="20" r="23"/>`,curls:[[48,60],[40,88],[46,116],[66,38],[100,28],[134,38],[152,60],[160,88],[154,116]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="24"/>`).join(''),short:''})[k];
+function avatar(v,m='happy',fit=''){const K=KNIT[fit];const h=v.hair,s=v.skin,up=m=='cheer',dk=`style="fill:color-mix(in srgb,${s} 84%,#7a2f20)"`;
+const bk=BK(v.style);
+const arms=up?`<path d="M72 162 44 124M128 162l28-38" `:`<path d="M72 162q-14 16-12 34M128 162q14 16 12 34" `;
+return `<svg viewBox="10 -8 180 262" aria-hidden="true"><ellipse cx="100" cy="246" rx="48" ry="7" fill="#000" opacity=".13"/>${fit=='cape'?'<path d="M74 154h52l32 74q-58 18-116 0z" fill="#e0335a"/>':''}<g fill="${h}">${bk}</g>
+<path d="M86 200v36M114 200v36" stroke="#45304f" stroke-width="19" stroke-linecap="round"/><path d="M74 243q0-11 14-11h8v11zM126 243q0-11-14-11h-8v11z" fill="#fff" stroke="${v.top}" stroke-width="3"/>
+${arms}stroke="${s}" stroke-width="14" stroke-linecap="round" fill="none"/>${K?`<path d="${up?'M72 162 51 134M128 162l21-28':'M72 162q-12 13-12 26M128 162q12 13 12 26'}" stroke="${K[0]}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${star(up?60:62,up?145:178,5,K[4],-15)}${star(up?140:138,up?145:178,5,K[4],15)}`:''}<rect x="90" y="128" width="20" height="24" ${dk}/><path d="M70 158q4-14 20-14q10 8 20 0q16 0 20 14l4 50H66z" fill="${v.top}"/>${K?`<path d="M69 158q5-15 21-15q10 8 20 0q16 0 21 15l5 48H64z" fill="${K[0]}"/>${rib('M64 204h72',9,K)}${rib('M89 145q11 9 22 0',5,K)}${star(100,176,12,K[3])}${star(80,166,4.500,K[4],-10)}${star(121,168,5,K[4],12)}${star(82,190,5,K[3],15)}${star(119,190,4.500,K[4],-12)}`:fit=='stripes'?'<path d="M71 170h58M69 184h62M67 198h66" stroke="#fff" stroke-width="6"/>':fit=='star'?'<path d="M100 164l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd84d"/>':fit=='cape'?'<path d="M76 154q24 12 48 0" stroke="#ffd84d" stroke-width="6" fill="none"/>':''}
+<ellipse cx="52" cy="92" rx="8" ry="11" fill="${s}"/><ellipse cx="148" cy="92" rx="8" ry="11" fill="${s}"/><ellipse cx="100" cy="88" rx="50" ry="49" fill="${s}"/>${face(m,94,21)}
+<g fill="${h}"><path d="M49 88q-4-56 51-58t51 58q-8-10-14-26q-30 4-50-12q-12 22-38 38z"/>${v.style=='curls'?'<circle cx="72" cy="50" r="17"/><circle cx="100" cy="42" r="18"/><circle cx="128" cy="50" r="17"/>':''}</g>${fit=='band'?'<path d="M50 72q50-26 100 0" stroke="#fff" stroke-width="11" fill="none"/><path d="M50 72q50-26 100 0" stroke="#e0335a" stroke-width="4" fill="none"/>':''}</svg>`}
+const bowl=(c,d)=>`<svg viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="70" rx="28" ry="4" fill="#000" opacity=".12"/><path d="M8 36h64q-2 32-32 32T8 36z" fill="${d}"/><ellipse cx="40" cy="36" rx="32" ry="11" fill="#fff"/><ellipse cx="40" cy="36" rx="27" ry="8" fill="${c}"/><circle cx="32" cy="35" r="3" fill="#62a84f"/><circle cx="46" cy="38" r="3" fill="#62a84f"/><path d="M30 20q-5-6 0-12M44 20q-5-6 0-12" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+
+/* ---------- move demos. Each move is a function of loop time u (0 to 1) giving a pose: n neck, p hips, h/H hands, f/F ankles, a/A foot tilt, w arm angles (0 down, 90 forward or out, 180 up), r head turn, c spine curve. Elbows and knees are solved. ---------- */
+const TAU=Math.PI*2,sin=x=>Math.sin(x*TAU),cos=x=>Math.cos(x*TAU),mixn=(x,y,e)=>x+(y-x)*e,mix=(x,y,e)=>Array.isArray(x)?x.map((q,i)=>mixn(q,y[i],e)):mixn(x,y,e),smooth=e=>e<.5?4*e*e*e:1-(-2*e+2)**3/2;
+const FR={n:[100,56],p:[100,94],w:[14,14],f:[91,145],F:[109,145],a:0,A:0,r:0,c:0,k:[1,-1],m:'happy'},SI={n:[101,56],p:[100,94],w:[8,-6],f:[97,145],F:[104,145],a:0,A:0,r:0,c:0,k:[-1,-1],m:'happy'};
+/* keys: [time, pose] pairs around a loop; feet that travel along the floor get lifted */
+const seq=(D,keys)=>{const K=keys.map(([t,o])=>[t,{...D,...o,...(o.h?{w:null}:{})}]);return u=>{let i=K.length-1;while(i>0&&K[i][0]>u)i--;const[a,x]=K[i],[b,y]=K[i+1]||[1,K[0][1]],e=smooth(cl((u-a)/(b-a||1),0,1)),q={};for(const k in x)q[k]=k=='m'||x[k]==null||y[k]==null?(e<.5?x[k]:y[k]):mix(x[k],y[k],e);
+for(const k of['f','F'])if(x[k][1]>141&&y[k][1]>141&&Math.abs(x[k][0]-y[k][0])>8)q[k]=[q[k][0],q[k][1]-9*Math.sin(Math.PI*e)];return q}};
+const swap=o=>{const s={...o};for(const[a,b]of[['h','H'],['f','F'],['a','A']])if(o[a]!==undefined||o[b]!==undefined){s[a]=o[b];s[b]=o[a];for(const k of[a,b])if(s[k]===undefined)delete s[k]}if(o.w)s.w=[o.w[1],o.w[0]];if(o.k)s.k=[o.k[1],o.k[0]];return s};
+/* one leg of a walk: planted and sliding back, then swinging through */
+const gait=(u,len,lift)=>{u=(u%1+1)%1;if(u<.56){const e=u/.56;return[[100+len*(1-2*e),145-(e>.75?(e-.75)*14:0)],e<.18?-18*(1-e/.18):e>.7?(e-.7)*90:0]}const e=(u-.56)/.44;return[[100-len*Math.cos(Math.PI*e),145-3.5*(1-e)-lift*Math.sin(Math.PI*e)],27*(1-e)-18*e]};
+const walk=u=>{const[f,a]=gait(u,21,13),[F,A]=gait(u+.5,21,13);return{...SI,f,a,F,A,p:[100,95+2*cos(u*2)],n:[102,56+2*cos(u*2)],w:[-30*cos(u)+6,30*cos(u)+6],bend:1,r:3,go:1}};
+const march=(lift,arm,lean,m='happy')=>u=>{const g=x=>Math.max(0,sin(x))**.8,l=g(u),R=g(u+.5),b=Math.abs(sin(u))*3*lift;return{...SI,f:[97+15*l*lift,145-33*l*lift],F:[104+15*R*lift,145-33*R*lift],a:18*l,A:18*R,p:[100,96-b],n:[101+lean,58-b],w:[8-arm*sin(u),8+arm*sin(u)],bend:1,m}};
+const jack=u=>{const o=(1-cos(u))/2,air=Math.abs(sin(u)),b=air*13-(1-air)*4;return{...FR,p:[100,95-b],n:[100,57-b],f:[93-24*o,145-air*11],F:[107+24*o,145-air*11],w:[12+138*o,12+138*o],m:'cheer'}};
+const ALL4={n:[118,106],p:[79,118],h:[117,146],H:[122,146],f:[53,145],F:[57,145],a:180,A:180,r:52,m:'happy'},LIE={n:[62,137],p:[100,138],f:[130,145],F:[135,145],h:[92,145],H:[95,145],r:-90,m:'happy'},SQT={p:[83,119],n:[102,86],w:[88,84],f:[99,145],F:[105,145],r:8},SIT={p:[84,115],n:[87,77],w:[52,48],f:[108,145],F:[113,145]},LEAN={p:[90,108],n:[113,76],w:[62,58],f:[108,145],F:[113,145],r:14},UP={p:[108,94],n:[109,56],w:[8,2],f:[108,145],F:[113,145]};
+const LNG={p:[98,116],n:[99,78],F:[124,145],f:[62,142],a:52,h:[105,111],H:[108,111]},HIP={h:[104,95],H:[108,95]},TBL=ALL4,DOG={...ALL4,h:[161,97],f:[27,105],a:95,r:44};
+const PUSH={n:[120,111],p:[86,129],h:[127,146],H:[132,146],f:[44,128],F:[47,128],a:-150,A:-150,r:50},PLK={n:[126,116],p:[88,125],h:[148,144],H:[151,144],f:[38,139],F:[41,139],a:65,A:65,r:48};
+const TW={n:[100,54],p:[100,92],h:[58,60],H:[142,60],f:[94,132],F:[106,132]};
+/* name: [view, seconds per loop, pose function, prop, moment for the still] */
+const PO={'March on the spot':['s',1.15,march(.72,34,2),0,.25],'High knees':['s',.78,march(1.08,48,4,'cheer'),0,.25],
+'Fast feet':['s',.36,u=>{const q=march(.3,16,9)(u);return{...q,p:[96,101],n:[105,65],w:[52+10*sin(u),52-10*sin(u)]}},0,.25],
+'Side steps':['f',2.6,seq(FR,[[0,{p:[76,95],n:[76,57],f:[70,145],F:[83,145],h:[72,76],H:[80,76],m:'cheer'}],[.1,{p:[76,95],n:[76,57],f:[70,145],F:[83,145],h:[72,76],H:[80,76],m:'cheer'}],[.3,{p:[100,100],n:[100,62],f:[70,145],F:[128,145],h:[66,74],H:[134,74]}],[.5,{p:[124,95],n:[124,57],f:[117,145],F:[130,145],h:[120,76],H:[128,76],m:'cheer'}],[.6,{p:[124,95],n:[124,57],f:[117,145],F:[130,145],h:[120,76],H:[128,76],m:'cheer'}],[.8,{p:[100,100],n:[100,62],f:[72,145],F:[130,145],h:[66,74],H:[134,74]}]]),0,.3],
+'Heel taps':['s',1.7,seq(SI,[[0,{w:[14,6]}],[.2,{f:[130,141],a:-35,p:[96,97],n:[96,59],w:[-28,42]}],[.32,{f:[130,141],a:-35,p:[96,97],n:[96,59],w:[-28,42]}],[.5,{w:[6,14]}],[.7,{F:[132,141],A:-35,p:[96,97],n:[96,59],w:[42,-28]}],[.82,{F:[132,141],A:-35,p:[96,97],n:[96,59],w:[42,-28]}]]),0,.25],
+'Kitchen disco':['f',1.8,u=>{const s=sin(u),b=Math.abs(sin(u))*4;return{...FR,p:[100-9*s,98-b],n:[100+5*s,60-b],w:[95-70*s,95+70*s],f:[88,145-Math.max(0,s)*7],F:[112,145-Math.max(0,-s)*7],r:9*s,m:'cheer'}},0,.25],
+'Step-out jacks':['f',2.4,seq(FR,[[0,{}],[.2,{p:[104,98],n:[103,60],f:[91,145],F:[136,145],w:[148,148],m:'cheer'}],[.3,{p:[104,98],n:[103,60],f:[91,145],F:[136,145],w:[148,148],m:'cheer'}],[.5,{}],[.7,{p:[96,98],n:[97,60],f:[64,145],F:[109,145],w:[148,148],m:'cheer'}],[.8,{p:[96,98],n:[97,60],f:[64,145],F:[109,145],w:[148,148],m:'cheer'}]]),0,.25],
+'Shadow boxing':['s',1.3,(()=>{const b={f:[84,145],F:[119,145],p:[99,100]},G={...b,n:[102,62],h:[124,64],H:[118,68]},J={...b,p:[102,100],n:[107,63],h:[152,64],H:[120,66],r:4},C={...b,p:[104,100],n:[110,64],h:[124,66],H:[154,65],r:6,a:30};const g=seq(SI,[[0,G],[.13,J],[.2,J],[.36,G],[.5,G],[.63,C],[.7,C],[.86,G]]);return u=>{const q=g(u),y=1.6*sin(u*2);return{...q,p:[q.p[0],q.p[1]+y],n:[q.n[0],q.n[1]+y]}}})(),0,.16],
+'Skater steps':['f',1.9,seq(FR,[[0,{p:[72,101],n:[80,65],f:[70,145],F:[50,139],w:[40,8],r:6}],[.12,{p:[72,104],n:[82,69],f:[70,145],F:[48,139],w:[52,-20],r:8}],[.31,{p:[100,90],n:[100,52],f:[86,136],F:[114,136],w:[40,40],m:'cheer'}],[.5,{p:[128,101],n:[120,65],F:[130,145],f:[150,139],w:[8,40],r:-6}],[.62,{p:[128,104],n:[118,69],F:[130,145],f:[152,139],w:[-20,52],r:-8}],[.81,{p:[100,90],n:[100,52],f:[86,136],F:[114,136],w:[40,40],m:'cheer'}]]),0,.06],
+'Jumping jacks':['f',1.1,jack,0,.45],
+'Sit to stand':['s',3.6,seq(SI,[[0,SIT],[.12,SIT],[.26,LEAN],[.44,UP],[.6,{...UP,m:'cheer'}],[.8,LEAN]]),'chair',.05],
+'Wall push-ups':['s',2.8,seq(SI,[[0,{p:[99,98],n:[111,62],h:[151,62],H:[151,67],f:[82,145],F:[87,145]}],[.12,{p:[99,98],n:[111,62],h:[151,62],H:[151,67],f:[82,145],F:[87,145]}],[.5,{p:[104,101],n:[121,68],h:[151,62],H:[151,67],f:[82,143],F:[87,143],a:22,A:22}],[.62,{p:[104,101],n:[121,68],h:[151,62],H:[151,67],f:[82,143],F:[87,143],a:22,A:22}]]),'wall',.05],
+'Glute bridge':['s',3.2,seq(SI,[[0,LIE],[.12,LIE],[.42,{...LIE,p:[98,115],c:-2}],[.66,{...LIE,p:[98,115],c:-2}]]),0,.5],
+'Standing calf raises':['s',2.2,seq(SI,[[0,{}],[.1,{}],[.42,{n:[103,46],p:[102,84],f:[97,136],F:[104,136],a:48,A:48,w:[4,-2]}],[.62,{n:[103,46],p:[102,84],f:[97,136],F:[104,136],a:48,A:48,w:[4,-2]}]]),0,.5],
+'Bird dog':['s',5.6,seq(SI,[[0,TBL],[.18,DOG],[.36,DOG],[.5,TBL],[.68,swap(DOG)],[.86,swap(DOG)]]),0,.25],
+'Squats':['s',2.8,seq(SI,[[0,{f:[99,145],F:[105,145]}],[.08,{f:[99,145],F:[105,145]}],[.45,SQT],[.56,SQT],[.88,{f:[99,145],F:[105,145]}]]),0,.5],
+'Knee push-ups':['s',2.8,seq(SI,[[0,PUSH],[.1,PUSH],[.48,{...PUSH,n:[121,129],p:[87,136],f:[45,130],F:[48,130]}],[.58,{...PUSH,n:[121,129],p:[87,136],f:[45,130],F:[48,130]}]]),0,.05],
+'Reverse lunges':['s',4.6,seq(SI,[[0,HIP],[.06,HIP],[.24,LNG],[.34,LNG],[.5,HIP],[.56,HIP],[.74,swap(LNG)],[.84,swap(LNG)]]),0,.29],
+'Plank':['s',3.4,u=>{const y=1.3*sin(u),j=.35*sin(u*17);return{...SI,...PLK,w:null,n:[126,116+y*.6+j],p:[88,125+y+j]}},0,0],
+'Squat and reach':['s',2.8,seq(SI,[[0,{...SQT,w:[40,36]}],[.12,{...SQT,w:[40,36]}],[.5,{f:[99,145],F:[105,145],n:[101,53],p:[101,91],w:[178,168],m:'cheer'}],[.68,{f:[99,145],F:[105,145],n:[101,53],p:[101,91],w:[178,168],m:'cheer'}]]),0,.55],
+'Child’s pose':['s',6,u=>{const y=1.8*sin(u);return{...SI,w:null,n:[106,127+y*.5],p:[68,125-y*.4],h:[146,145],H:[150,145],f:[56,145],F:[59,145],a:180,A:180,r:98,c:-7-y,m:'sleep'}},0,0],
+'Cat and cow':['s',5.2,seq(SI,[[0,{...ALL4,c:9,r:24,n:[118,107],p:[79,116]}],[.12,{...ALL4,c:9,r:24,n:[118,107],p:[79,116]}],[.5,{...ALL4,c:-13,r:104,n:[115,111],p:[82,118],m:'sleep'}],[.62,{...ALL4,c:-13,r:104,n:[115,111],p:[82,118],m:'sleep'}]]),0,.55],
+'Knees to chest':['s',4,u=>{const s=sin(u)*2.5;return{...SI,...LIE,w:null,p:[101,137-s*.3],n:[62,136+s*.3],f:[121-s*1.4,114-s],F:[125-s*1.4,115-s],a:-60,A:-60,h:[97-s,112-s],H:[100-s,113-s],m:'sleep'}},0,.25],
+'Lying twist':['f',6.5,seq(FR,[[0,{...TW,k:[.3,-.3]}],[.18,{...TW,f:[66,120],F:[72,128],k:[1,1],r:12}],[.38,{...TW,f:[66,120],F:[72,128],k:[1,1],r:12}],[.5,{...TW,k:[.3,-.3]}],[.68,{...TW,f:[128,128],F:[134,120],k:[-1,-1],r:-12}],[.88,{...TW,f:[128,128],F:[134,120],k:[-1,-1],r:-12}]]),'mat',.25],
+'Butterfly':['f',2,u=>{const s=sin(u);return{...FR,w:null,n:[100,95-s*.6],p:[100,132],h:[94,137],H:[106,137],f:[96,143],F:[104,143],k:[.8+.2*s,-.8-.2*s],m:'happy'}},0,.25],
+'Hip circles':['f',3,u=>{const x=cos(u),y=sin(u);return{...FR,w:null,p:[100+11*x,96+3*y],n:[100-3*x,58+y],h:[86+11*x,94+3*y],H:[114+11*x,94+3*y],f:[84,145],F:[116,145],r:-3*x}},0,0],
+'Chest opener':['s',4.6,seq(SI,[[0,{w:[-14,-18]}],[.4,{w:[-58,-62],n:[97,56],p:[102,94],r:-16,c:0,m:'sleep'}],[.65,{w:[-58,-62],n:[97,56],p:[102,94],r:-16,m:'sleep'}]]),0,.5],
+'Belly breathing':['s',7,u=>{const e=(1-cos(u))/2;return{...SI,...LIE,w:null,c:-6*e,h:[86,129-7*e],H:[89,129-7*e],m:'sleep'}},0,.5],
+'Warm up':['f',2.4,u=>{const b=2.5*cos(u*2);return{...FR,p:[100+4*sin(u),97+b],n:[100+2*sin(u),59+b],f:[88,145-Math.max(0,sin(u))*9],F:[112,145-Math.max(0,-sin(u))*9],w:[70+62*sin(u),70-62*sin(u)],r:4*sin(u)}},0,.25],
+'Cool down':['f',6,seq(FR,[[0,{w:[10,10],m:'sleep'}],[.42,{w:[150,150],n:[100,54],p:[100,92],m:'happy'}],[.55,{w:[150,150],n:[100,54],p:[100,92],m:'happy'}],[.92,{w:[10,10],m:'sleep'}]]),0,.45],
+'Walk':['s',1.1,walk,0,.02]};
+const PROP={chair:'<path d="M60 148v-25h37v25" fill="none" stroke="#a87446" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 125V84" stroke="#a87446" stroke-width="7" stroke-linecap="round"/><path d="M57 122h43" stroke="#c78d58" stroke-width="8" stroke-linecap="round"/>',wall:'<path d="M157 4h15v147h-15z" fill="#d9a07c"/><path d="M157 4h4v147h-4z" fill="#f0c3a4"/>',mat:'<rect x="36" y="0" width="128" height="152" rx="14" fill="var(--acc)" opacity=".28"/>'};
+function headSVG(v,m,side){const b=side?1:0;return `<g fill="${v.hair}" transform="translate(${-9*b} 0)">${BK(v.style)}</g>${side?'':`<ellipse cx="148" cy="92" rx="8" ry="11" fill="${v.skin}"/>`}<ellipse cx="100" cy="88" rx="50" ry="49" fill="${v.skin}"/><ellipse cx="${side?64:52}" cy="95" rx="8" ry="11" fill="${v.skin}" ${side?'stroke="#7a2f20" stroke-opacity=".22" stroke-width="2.5"':''}/>${face(m,94,side?19:21,side?112:100)}<g fill="${v.hair}">${side?'<path d="M50 104q-9-74 50-74q46 0 50 46q-11 0-22-16q-14 14-42 15q-14 8-14 22q-10-6-14 2q-4 4-8 5z"/>':'<path d="M49 88q-4-56 51-58t51 58q-8-10-14-26q-30 4-50-12q-12 22-38 38z"/>'}${v.style=='curls'?'<circle cx="72" cy="50" r="17"/><circle cx="100" cy="42" r="18"/><circle cx="128" cy="50" r="17"/>':''}</g>`}
+function frame(name,T,rest){const[v,sec,fn,prop,hold]=PO[name]||PO.Walk,f=v=='f',u=rest?hold:(T/sec)%1,q=fn(u),av=S.av,kn=KNIT[worn('fit')],tp=kn?kn[0]:av.top,{n,p}=q,dark=c=>`color-mix(in srgb,${c} 78%,#2b1230)`,leg='#5b3f68',id=x=>x.map(z=>+z.toFixed(1)).join(' ');
+const dx=n[0]-p[0],dy=n[1]-p[1],ln=Math.hypot(dx,dy)||1,ux=dx/ln,uy=dy/ln,so=f?11:0,ho=f?6:0,SH=o=>[n[0]+o*so,n[1]+(f?6:0)-uy*(f?0:4)],HP=o=>[p[0]+o*ho,p[1]];
+/* arms by angle, or by hand position */
+const hand=(i,o)=>{if(!q.w)return i?q.H:q.h;const a=q.w[i]/360,s=SH(o),l=q.bend?35:47;return[s[0]+(f?o:1)*sin(a)*l,s[1]+cos(a)*l-(q.bend?Math.abs(sin(a))*6:0)]};
+const bone=(o,t,L,g)=>{let x=t[0]-o[0],y=t[1]-o[1],d=Math.hypot(x,y)||1;const a=[x/d,y/d];d=Math.min(d,L*2-.3);const h=Math.sqrt(Math.max(0,L*L-d*d/4))*g;return[[o[0]+a[0]*d/2-a[1]*h,o[1]+a[1]*d/2+a[0]*h],[o[0]+a[0]*d,o[1]+a[1]*d]]};
+const arm=(i,o,far)=>{const s=SH(o),t=hand(i,o),up=q.w?cos(q.w[i]/360):1,g=f?-o*cl(up*1.6,-1,1):q.w&&up<0?-1:1,[e,w]=bone(s,t,25,g),k=far?dark(av.skin):av.skin,c=far?dark(tp):tp,j=kn?.68:.62,m=kn?[e[0]+(w[0]-e[0])*j,e[1]+(w[1]-e[1])*j]:[s[0]+(e[0]-s[0])*j,s[1]+(e[1]-s[1])*j];return `<path d="M${id(s)}L${id(e)} ${id(w)}" stroke="${k}" stroke-width="8.5"/><circle cx="${w[0].toFixed(1)}" cy="${w[1].toFixed(1)}" r="5.4" fill="${k}"/><path d="M${id(s)}L${kn?id(e)+' ':''}${id(m)}" stroke="${c}" stroke-width="12"/>`};
+const legs=(i,o,far)=>{const s=HP(o),[k,w]=bone(s,i?q.F:q.f,26,q.k[i]),c=far?dark(leg):leg,t=i?q.A:q.a,sh=f?`<ellipse cx="${o*2.5}" cy="1" rx="8" ry="6"/><path d="M${o*2.5-7} 4.5h14" stroke="${av.top}" stroke-width="3"/>`:`<path d="M-5-4q6-3 9 1l7 3q4 2 3 5h-19z"/><path d="M-5 5h18.500" stroke="${av.top}" stroke-width="3"/>`;return `<path d="M${id(s)}L${id(k)}" stroke="${c}" stroke-width="14"/><path d="M${id(k)}L${id(w)}" stroke="${c}" stroke-width="10.500"/><g transform="translate(${id(w)}) rotate(${t.toFixed(1)})${t>120||t<-120?' scale(1 -1)':''}" fill="${far?'#ddd3dc':'#fff'}">${sh}</g>`};
+/* torso: a tapered shape around a curved spine */
+const mx=(p[0]+n[0])/2,my=(p[1]+n[1])/2+q.c*2,W=f?[14.5,11.5,13]:[11.5,10.500,12],P=[n,[(n[0]+2*mx+p[0])/4,(n[1]+2*my+p[1])/4],p],N=[[mx-n[0],my-n[1]],[p[0]-n[0],p[1]-n[1]],[p[0]-mx,p[1]-my]].map(([a,b])=>{const l=Math.hypot(a,b)||1;return[-b/l,a/l]}),E=s=>P.map((z,i)=>[z[0]+N[i][0]*W[i]*s,z[1]+N[i][1]*W[i]*s]),l=E(1),R=E(-1),mid=(a,b,c)=>[2*b[0]-(a[0]+c[0])/2,2*b[1]-(a[1]+c[1])/2];
+const body=`<path d="M${id(l[0])}Q${id(mid(...l))} ${id(l[2])}L${id(R[2])}Q${id(mid(R[2],R[1],R[0]))} ${id(R[0])}z" fill="${tp}" stroke="${tp}" stroke-width="6" stroke-linejoin="round"/>${kn?star(P[1][0].toFixed(1),(P[1][1]+(f?1:0)).toFixed(1),8,kn[3],(Math.atan2(ux,-uy)*57.3).toFixed(0)):''}`,hips=`<path d="M${id([p[0]-ho-1-(-uy)*(f?0:5),p[1]-ux*(f?0:5)])}L${id([p[0]+ho+1+(-uy)*(f?0:5),p[1]+ux*(f?0:5)])}" stroke="${leg}" stroke-width="17"/>`;
+const flat=Math.max(0,.75-Math.abs(uy))*13,hx=n[0]+ux*20,hy=Math.min(127,n[1]+uy*20-flat),sway=rest?0:cl((hx-(()=>{const z=fn((u-.03+1)%1);return z.n[0]+(z.n[0]-z.p[0])*.5})()-(n[0]-(n[0]+dx*.5)+ux*20))*-1.2,-7,7);
+const blink=!rest&&T%3.7<.13,head=`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${(q.r+sway*.4).toFixed(1)}) scale(.44) translate(-100 -92)">${headSVG(av,blink&&q.m=='happy'?'sleep':q.m,!f)}</g>`;
+const lo=Math.max(q.f[1],q.F[1]),wd=cl(Math.abs(p[0]-n[0])+Math.abs(q.f[0]-q.F[0])*.4+26,30,64)-Math.max(0,143-lo)*.9,grass=q.go&&!rest?Array.from({length:5},(_,i)=>{const x=190-((T*68+i*42)%210);return `<path d="M${x.toFixed(1)} 156v-5m4 5l2-4" stroke="var(--ink)" stroke-opacity=".28" stroke-width="2"/>`}).join(''):'';
+return `${prop=='mat'?PROP.mat:`<ellipse cx="${((q.f[0]+q.F[0])/4+p[0]/4+n[0]/4).toFixed(1)}" cy="152" rx="${wd.toFixed(1)}" ry="4.500" fill="#000" opacity=".14"/>${prop?PROP[prop]:''}`}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${grass}${arm(1,1,!f)}${legs(1,1,!f)}${legs(0,-1)}${hips}${f?arm(0,-1):''}</g><path d="M${id(n)}L${id([n[0]+ux*8,n[1]+uy*8])}" stroke="${av.skin}" stroke-width="10"/>${body}${f&&!(q.w&&q.w[0]<120)&&q.w?head+'':!f&&q.w&&q.w[0]>110?`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${arm(0,0)}</g>`+head:head}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${f?(q.w&&q.w[0]<60&&q.w[1]<60?'':q.w?'':arm(0,-1)+arm(1,1)):q.w&&q.w[0]>110?'':arm(0,0)}</g>`}
+const demo=(n,play)=>`<svg class="demo" viewBox="8 -12 174 174" role="img" aria-label="${esc(n)} demonstration" data-play="${esc(n)}">${frame(n,0,1)}</svg>`,still=matchMedia('(prefers-reduced-motion:reduce)');
+let clk=0,was=0;function anim(t){const d=Math.min(60,t-was);was=t;if(!still.matches&&!W?.pause){clk+=d/1000;for(const e of document.querySelectorAll('[data-play]')){const b=e.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)e.innerHTML=frame(e.dataset.play,clk)}}requestAnimationFrame(anim)}
+
+/* ---------- recipes ---------- */
+const R=[
+{id:'dhal',n:'Cosy red lentil dhal',v:1,t:35,s:6,c:'#eda63b',d:'#cf2f4c',i:[[400,'g','red lentils, rinsed'],[2,'','onions, chopped'],[4,'','garlic cloves, crushed'],[2,'tbsp','mild curry powder'],[400,'g','tinned tomatoes'],[400,'ml','coconut milk'],[1000,'ml','vegetable stock']],m:['Soften the onions in a splash of oil for 8 minutes. Add garlic and curry powder for 1 minute.','Tip in everything else and simmer for 20 to 25 minutes, stirring often, until thick.','Season with salt and a squeeze of lemon.'],r:'Reheat in a pot with a splash of water.'},
+{id:'chilli',n:'Two-bean chilli',v:1,t:40,s:6,c:'#a8341f',d:'#ff9a3d',i:[[1,'','onion, chopped'],[2,'','capsicums, chopped'],[3,'','garlic cloves, crushed'],[2,'tsp','ground cumin'],[2,'tsp','smoked paprika'],[800,'g','tinned tomatoes'],[800,'g','tinned black and kidney beans, drained'],[200,'g','corn kernels']],m:['Fry onion and capsicum for 8 minutes, then add garlic and spices for 1 minute.','Add tomatoes and beans. Simmer for 25 minutes.','Stir in the corn for the last 5 minutes.'],r:'Great on toast, a baked potato or nachos.'},
+{id:'bol',n:'Hidden veg bolognese',v:0,t:50,s:6,c:'#c14a2c',d:'#3f9b76',i:[[500,'g','beef mince'],[1,'','onion, grated'],[2,'','carrots, grated'],[1,'','courgette, grated'],[3,'','garlic cloves, crushed'],[800,'g','tinned tomatoes'],[2,'tbsp','tomato paste'],[2,'tsp','dried oregano']],m:['Brown the mince well, breaking it up, until no pink is left.','Add the grated veg and garlic for 5 minutes.','Add the rest and simmer for 30 minutes.'],r:'Freeze the sauce only. Boil fresh pasta on the day.'},
+{id:'butter',n:'Lazy butter chicken',v:0,t:35,s:4,c:'#f08a3c',d:'#7a4fa3',i:[[600,'g','boneless chicken thighs, diced'],[1,'','onion, chopped'],[3,'tbsp','butter chicken paste'],[400,'g','tinned tomatoes'],[150,'ml','cream'],[150,'g','frozen peas']],m:['Fry the onion for 6 minutes. Add chicken and paste for 5 minutes.','Add tomatoes and simmer for 15 minutes, until the chicken is cooked right through.','Stir in cream and peas for 3 minutes.'],r:'Reheat gently so the cream stays smooth.'},
+{id:'pie',n:'Kumara cottage pie',v:0,t:60,s:6,c:'#f0a04a',d:'#3b7dc4',i:[[500,'g','beef or lamb mince'],[1,'','onion, chopped'],[300,'g','frozen mixed veg'],[2,'tbsp','tomato paste'],[300,'ml','beef stock'],[900,'g','kumara, peeled and cubed'],[30,'g','butter']],m:['Boil the kumara for 15 minutes until soft, then mash with butter.','Brown mince and onion. Add veg, paste and stock and simmer for 15 minutes.','Spoon into single-serve dishes, top with mash, and bake at 200°C for 20 minutes.'],r:'Thaw in the fridge overnight, then heat at 180°C until piping hot.'},
+{id:'soup',n:'Hug-in-a-mug chicken soup',v:0,t:40,s:6,c:'#f5d06b',d:'#cf2f4c',i:[[500,'g','boneless chicken thighs'],[1,'','leek, sliced'],[3,'','carrots, sliced'],[2,'','celery sticks, sliced'],[1500,'ml','chicken stock'],[200,'g','corn kernels']],m:['Soften leek, carrots and celery in a little butter for 8 minutes.','Add stock and whole chicken thighs. Simmer for 20 minutes, until cooked right through.','Shred the chicken, return it to the pot with the corn, and heat for 5 minutes.'],r:'Freeze in mugs’ worth. Add noodles after reheating.'},
+{id:'burrito',n:'Breakfast burritos',v:1,t:30,s:6,c:'#f7cf5a',d:'#ff9a3d',i:[[8,'','eggs, beaten'],[400,'g','tinned black beans, drained'],[1,'','capsicum, diced'],[100,'g','cheese, grated'],[6,'','large tortillas'],[6,'tbsp','salsa']],m:['Soften the capsicum, then scramble the eggs until fully set.','Let the filling cool a little. Divide eggs, beans, cheese and salsa between tortillas.','Roll up tightly and wrap one by one.'],r:'Unwrap, cover with a damp paper towel and microwave until hot in the middle.'},
+{id:'muffin',n:'Spinach and feta muffins',v:1,t:35,s:12,c:'#cfd58a',d:'#7a4fa3',i:[[300,'g','self-raising flour'],[150,'g','feta, crumbled'],[150,'g','frozen spinach, thawed and squeezed'],[2,'','eggs'],[250,'ml','milk'],[80,'ml','oil']],m:['Heat the oven to 190°C and line a muffin tray.','Whisk eggs, milk and oil. Fold through flour, feta and spinach until just mixed.','Bake for 20 to 22 minutes, until golden.'],r:'Straight from the freezer: about a minute in the microwave, until hot through.'}];
+
+/* ---------- exercise ---------- */
+const KIND={cardio:'Get puffy',strength:'Get strong',stretch:'Get bendy',walk:'Go for a walk'};
+const MV={cardio:[['March on the spot','Swing your arms like you mean it.',1,2],['Side steps','Step right, step left, add a clap.',1,2],['Heel taps','Tap one heel out in front, then the other.',1,2],['Kitchen disco','Any dancing. Nobody is watching. Except me.',1,3],['Step-out jacks','Jumping jacks without the jump: step one foot out at a time.',1,3],['Shadow boxing','Light on your feet, punch the air softly.',2,3],['High knees','Lift your knees towards your hands.',2,3],['Skater steps','Big step side to side, sweep the back leg behind.',2,3],['Jumping jacks','Land softly with bent knees.',3,3],['Fast feet','Quick tiny steps on the spot.',3,3]],
+strength:[['Sit to stand','Sit on a chair, stand up, repeat. No hands if you can.',1,1],['Wall push-ups','Hands on the wall, body straight, bend your elbows.',1,2],['Glute bridge','Lie on your back, knees bent, lift your hips.',1,3],['Standing calf raises','Rise onto your toes, lower slowly.',1,2],['Bird dog','On all fours, stretch opposite arm and leg. Swap.',1,3],['Squats','Sit back as if there’s a chair behind you.',2,3],['Knee push-ups','Knees down, back flat, lower your chest.',2,3],['Reverse lunges','Step back, dip down, swap legs.',2,3],['Plank','On elbows, body in one line. Drop to your knees any time.',2,3],['Squat and reach','Squat, then reach up tall.',3,3]],
+stretch:[['Child’s pose','Knees wide, sit back on your heels, arms long.',1,3],['Cat and cow','On all fours, arch your back, then round it, slowly.',1,3],['Knees to chest','Lie down and hug your knees in. Rock gently.',1,3],['Lying twist','Knees drop to one side. Swap halfway.',1,3],['Butterfly','Sit with the soles of your feet together. Breathe.',1,3],['Hip circles','Stand and draw slow circles with your hips.',1,3],['Chest opener','Clasp hands behind you and lift your chest.',1,3],['Belly breathing','Hand on your tummy. In for 4, out for 6.',1,3]]};
+const SORE={k:'Knees',w:'Wrists',b:'Back',s:'Shoulders',a:'Ankles'},TAG={'Step-out jacks':'s','Shadow boxing':'s','High knees':'k','Skater steps':'ka','Jumping jacks':'kas','Fast feet':'ka','Sit to stand':'k','Wall push-ups':'ws','Standing calf raises':'a','Bird dog':'wk','Squats':'kb','Knee push-ups':'wsk','Reverse lunges':'ka','Plank':'sb','Squat and reach':'kbs','Child’s pose':'k','Cat and cow':'wk','Lying twist':'b','Butterfly':'k','Chest opener':'s'};
+const okay=n=>!S.avoid.includes(n)&&!S.sore.some(t=>(TAG[n]||'').includes(t));
+function pool(k,tier){const g=MV[k].filter(m=>okay(m[0])&&m[2]<=tier);const x=g.filter(m=>m[3]>=tier);return x.length>2?x:g}
+const BASE=()=>({v:1,created:Date.now(),updated:0,done:false,name:'',av:{skin:SKIN[1],hair:HAIR[2],style:'long',top:TOPS[0]},pet:'bunny',steps:{goal:4000,start:4000,cap:8000,rate:5,reviewed:key()},mins:12,level:2.5,days:[1,3,5],time:'17:30',log:{},freezer:{},veg:false,note:'',avoid:[],sore:[],look:{hat:'',fit:'',pfit:'',bg:''},seen:0,bank:null,lost:'',taken:[],offs:[],bag:{},said:{},music:true,vol:.85,beep:true,cyc:{on:false,len:28,starts:[]},shop:{ids:{},tick:{},extra:[]}});
+const load=o=>{const s={...BASE(),...o};s.look={...BASE().look,...o.look};if(!PETS[s.pet])s.pet='dino';return s};
+let S=BASE(),tab='today',W=null,kind='',rec=null,srv={},setup=0,line='',toastT,tick,askReset=false,askOff=false;
+try{const s=JSON.parse(localStorage.wiggle);if(s&&s.v)S=load(s)}catch{}
+let remote=null,ready=false,sv;
+const N=window.NudgeApp||null,TAGS={notif:'ask',steps:'ask',loc:'ask'};let phone=N?JSON.parse(N.info()):null,stepsIn=!N,upd=null,planT,petK='';
+if(N&&!S.done)try{const s=JSON.parse(N.load()||'null');if(s&&s.v)S=load(s)}catch{}
+/* the phone shows reminders while the app is closed, so it is handed the next six weeks of them */
+function sendPlan(){if(!N||!S.done)return;const out=[],P=PETS[S.pet];for(let a=0;a<45;a++){const d=back(-a),k=key(d);if(!S.days.includes(d.getDay())||offOn(k)||(!a&&(kept(L())||L().pain)))continue;const n=skipped(a),q=SAY[S.pet].r;out.push({d:k,t:n?P.l[Math.min(n,30)+1]:q[(d.getDate()*7+d.getMonth())%q.length]})}
+N.plan(JSON.stringify({time:S.time,goal:S.steps.goal,color:S.av.top,who:P.n+' the '+P.k.toLowerCase(),days:out}));
+const pk=[S.pet,worn('hat'),worn('pfit')].join();if(pk!=petK){petK=pk;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,0,0,256,256);N.face(c.toDataURL('image/png').split(',')[1])};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pet(S.pet,'happy',0,worn('hat'),worn('pfit')).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" '))}}
+window.nudgePhone=j=>{phone=j;if(S.done&&!W)draw()};
+window.nudgeSteps=o=>{const born=key(new Date(S.created));for(const k in o){const n=Math.round(o[k]);if(!(n>0)||k<born||k>key())continue;const l=S.log[k]||(S.log[k]={});if(n>(l.steps||0)){l.steps=n;l.goal=l.goal||S.steps.goal}}const first=!stepsIn;stepsIn=true;if(!S.done)return;save();weekly();unlock();if(!W&&!askOff&&(first||tab=='today')&&document.activeElement?.id!='stepi')draw()};
+window.nudgeUpdate=o=>{upd=o;if(S.done&&!W)draw()};
+window.nudgeBack=()=>{if(W){if(!W.rate&&!W.pause)A.pause();draw();return true}if(rec){rec=null;draw();return true}if(S.done&&tab!='today'){A.tab('today');draw();return true}if(!S.done&&setup){setup--;draw();return true}return false};
+if(N)setTimeout(()=>{if(!stepsIn){stepsIn=true;weekly();if(S.done&&!W)draw()}},4000);
+const stash=()=>{const j=JSON.stringify(S);try{localStorage.wiggle=j}catch{}if(N){N.save(j);clearTimeout(planT);planT=setTimeout(sendPlan,400)}};
+function save(){S.updated=Date.now();stash();push()}
+function push(){if(!ready||!S.done)return;clearTimeout(sv);sv=setTimeout(async()=>{try{await remote.set({json:JSON.stringify(S),updated:S.updated})}catch{}},700)}
+async function pull(){try{const q=await remote.get();if(q.exists){const r=JSON.parse(q.data().json);const newer=!S.done||r.created<S.created||(r.created==S.created&&r.updated>S.updated);if(newer&&!W){S=load(r);try{localStorage.wiggle=JSON.stringify(S)}catch{}ready=true;weekly();draw();return}}else if(q.metadata?.fromCache)return;ready=true;push()}catch{}}
+(async()=>{try{const c=window.claude;if(!c?.use)return;const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;remote=d.doc('data/users/'+id+'/wiggle');await pull()}catch{}})();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(remote)pull();if(S.done&&!W&&tab=='today'){weekly();draw()}});
+
+const L=(k=key())=>S.log[k]||{},LW=()=>S.log[key()]||(S.log[key()]={});
+const hit=l=>l.steps>0&&l.steps>=(l.goal||S.steps.goal),kept=l=>!!(l.ex?.length||hit(l));
+const offOn=(k=key())=>S.offs.find(o=>k>=o.from&&(!o.to||k<=o.to)),exc=k=>L(k).pain||offOn(k);
+/* days of skipping as they will stand `ahead` days from now, if nothing changes */
+function skipped(ahead){let days=0,run=0;const born=key(new Date(S.created));for(let i=1;i<=60;i++){const d=back(i-ahead),k=key(d);if(k<born)break;const l=L(k);if(kept(l)||offOn(k))break;if(l.pain)continue;run++;if(S.days.includes(d.getDay()))days=run}return days}
+function nudge(){const t=L();if(kept(t))return{g:'cheer',l:0};const o=offOn();if(o)return{g:o.why,l:0};if(t.pain)return{g:'pain',l:0};const days=skipped(0);
+const n=new Date(),due=S.days.includes(n.getDay())&&n.toTimeString().slice(0,5)>=S.time;const l=days?Math.min(days,30)+1:due?1:0;return{g:'nudge',l}}
+const dd=(a,b)=>Math.round((toD(b)-toD(a))/864e5),plus=(k,n)=>{const d=toD(k);d.setDate(d.getDate()+n);return d},nice=d=>DN[d.getDay()]+' '+d.toLocaleDateString('en-NZ',{day:'numeric',month:'short'});
+function cyc(){const c=S.cyc;if(!c.on||!c.starts.length)return null;const a=[...c.starts].sort(),g=[];for(let i=1;i<a.length;i++){const x=dd(a[i-1],a[i]);if(x>14&&x<61)g.push(x)}const u=g.slice(-6),len=u.length?Math.round(u.reduce((p,q)=>p+q,0)/u.length):c.len,last=a[a.length-1],day=gap(last),to=len-day;
+return{len,last,day,next:plus(last,len),soft:(day>=0&&day<=2)||(to<=1&&to>=-3),txt:day<=5?`Day ${day+1} of this one.`:to<-7?'Later than guessed, which is common. Log the start whenever it comes.':to<=0?'Likely any day now.':`Next one likely around ${nice(plus(last,len))}.`,from:u.length}}
+const good=kept,points=()=>(S.bank?.pts||0)+(good(L())?1:0),GEAR=()=>[...Object.values(HATS),...Object.values(PFITS),...Object.values(FITS),...Object.values(BGS)];
+const worn=k=>{const v=S.look[k],o={hat:HATS,fit:FITS,pfit:PFITS,bg:BGS}[k][v];return o&&o[0]<=points()?v:''};
+function settle(){if(!S.done)return;const y=key(back(1));if(!S.bank){S.bank={pts:Object.entries(S.log).filter(([k,l])=>k<=y&&good(l)).length,upto:y};stash();return}
+if(S.bank.upto>=y)return;const was=S.bank.pts;let p=was,miss=0;for(let i=Math.min(gap(S.bank.upto)-1,400);i>=1;i--){const d=back(i),l=L(key(d));if(good(l))p++;else if(!exc(key(d))&&S.days.includes(d.getDay())){miss++;if(p){p--;S.taken.push(key(d))}}}
+S.taken=S.taken.slice(-60);S.bank={pts:p,upto:y};if(miss&&p<was){const g=GEAR().filter(i=>i[0]<=was&&i[0]>p).map(i=>i[1]);S.lost=`${miss} missed moving ${miss==1?'day':'days'}, so you’re down to ${p} ${p==1?'day':'days'}.${g.length?' Back in the box: '+[...new Set(g)].join(', ')+'.':''} Each day you move earns one back.`}S.seen=Math.min(S.seen,points());stash()}
+function unlock(){const n=points();if(n<S.seen){S.seen=n;save()}if(n>S.seen){const g=GEAR().filter(i=>i[0]>S.seen&&i[0]<=n);S.seen=n;save();if(g.length)toast('Unlocked: '+[...new Set(g.map(i=>i[1]))].join(', ')+'! Find it under Me.')}}
+const moodOf=n=>n.g=='cheer'?'cheer':n.g=='pain'||n.g=='sick'?'sleep':mood(n.l);
+const say=n=>n.g=='nudge'&&n.l>1?PETS[S.pet].l[n.l]:held({cheer:'d',pain:'p',sick:'s',away:'a'}[n.g]||(n.l?'r':'h'));
+function weekly(){if(!stepsIn)return;settle();if(!S.done||gap(S.steps.reviewed)<7)return;let h=0,p=0,lg=0,of=0;for(let i=1;i<=7;i++){const l=L(key(back(i)));if(offOn(key(back(i))))of++;if(l.steps)lg++;if(hit(l))h++;if(exc(key(back(i))))p++}
+const s=S.steps,o=s.goal;if(of>=4)S.note='You were off most of last week, so the goal stays put.';else if(h>=Math.max(2,4-p)&&o<s.cap){s.goal=Math.min(s.cap,o+Math.max(50,Math.round(o*s.rate/5000)*50));S.note=`You hit your goal on ${h} days, so it grows from ${fmt(o)} to ${fmt(s.goal)}.`}
+else if(h>=4&&o>=s.cap)S.note='You’re at your top goal and holding it. Lovely.';
+else if(lg>=4&&h<=1&&!p){s.goal=Math.max(Math.min(s.start,o),Math.round(o*.95/50)*50);S.note=s.goal<o?`Last week was a stretch, so the goal eases to ${fmt(s.goal)}.`:'Same goal this week. No rush.'}
+else S.note='Same goal this week. No rush.';s.reviewed=key();stash()}
+function plan(quick){const p=L().pain||0;let m=S.mins,l=S.level,k=quick?'':kind,why;if(!k){let last='';for(let i=0;i<14&&!last;i++){const e=L(key(back(i))).ex;if(e?.length)last=e[e.length-1].kind}k={cardio:'strength',strength:'stretch',stretch:'cardio',walk:'strength'}[last]||'cardio';for(const z of['cardio','strength','stretch','walk'])if(k!='walk'&&!pool(k,1).length)k=z}
+let ago=99,ever=false;for(let i=0;i<60;i++)if(L(key(back(i))).ex?.length){ago=i;ever=true;break}
+if(p==1){m*=.7;l-=2;if(!kind)k='stretch';why='Shorter and softer today because you’ve got a few pains.'}
+else if(p>=2){m=Math.min(10,m*.6);l=1;if(k!='walk')k='stretch';why=p==3?'Today is a rest day. This is here only if a slow stretch sounds nice.':'Just slow stretches today. Skipping is completely fine too.'}
+else if(S.offs.some(o=>o.why=='sick'&&o.to&&o.to<key()&&gap(o.to)<=4)){m*=.7;l-=1.5;why='You’ve just been sick, so this one is short and easy. Build back slowly.'}
+else if(ever&&ago>7){m*=.8;l-=1;why='It’s been a little while, so this one is easier. Welcome back.'}
+else why=ever?{easy:'You said the last one was too easy, so this steps up a little.',ok:'The last one felt right, so this nudges up a tiny bit.',hard:'The last one was tough, so this backs off a bit.'}[S.last]||'Matched to your recent sessions.':'A gentle first one. It adjusts after you say how it felt.';
+const y=cyc();if(L().pain===undefined&&y?.soft){m*=.8;l-=1.5;why='Your period is likely around now, so this one is gentler. Tap “None” below if you want the full version.'}
+if(quick)m=5;m=Math.round(cl(m,5,45));l=cl(l,1,10);return{k,m,l,p,why,quick,none:k!='walk'&&!pool(k,l<4?1:l<7?2:3).length,word:l<3?'Gentle':l<5.5?'Moderate':l<8?'Lively':'Spicy'}}
+function build(P){const T=P.m*60,out=[];if(P.k=='walk'){const e=Math.round(T*.2),fast=P.l>=3&&!P.p;return[{n:'Stroll',c:'Easy pace. Look at a tree.',s:e},{n:fast?'Brisk walk':'Comfy walk',c:fast?'You can talk, but you wouldn’t want to sing.':'A pace where chatting is easy.',s:T-2*e},{n:'Wander back',c:'Slow it down and let your breath settle.',s:e}]}
+const tier=P.l<4?1:P.l<7?2:3,st=P.k=='stretch',w=st?45:Math.round((28+P.l*2.2)/5)*5,r=st?5:Math.round((26-P.l*1.6)/5)*5,mv=pool(P.k,tier),wu=P.quick?30:60;if(!mv.length)return[];
+if(!st)out.push({n:'Warm up',c:'Roll your shoulders, march gently, wiggle everything.',s:wu});
+const n=Math.max(3,Math.round((T-(st?0:wu*2))/(w+r)));for(let i=0;i<n;i++){const m=mv[i%mv.length];out.push({n:m[0],c:m[1],s:w,m:m[0]});const nx=mv[(i+1)%mv.length][0];if(i<n-1)out.push({m:nx,n:st?'Change over':'Breather',c:'Next: '+nx,s:r,rest:1})}
+if(!st)out.push({n:'Cool down',c:'Slow steps, long breaths, shake it out.',s:wu});return out}
+
+/* ---------- views ---------- */
+const B=(a,v,t,x='')=>`<button data-a="${a}" data-v="${esc(v)}" ${x}>${t}</button>`,P=c=>`aria-pressed="${!!c}"`;
+const HILL=`<svg class="bg" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70q90-60 200-14t200-22v126H0z" fill="var(--hill)"/><path d="M0 112q120-34 230-8t170-10v66H0z" fill="var(--hill2)"/></svg><svg style="position:absolute;right:7%;top:14px;width:74px" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="var(--sun)"/></svg>`;
+const SKYS={beach:['#8fdcf5','#ffeec2','#58c3dd','#f8dc9c','#ffe27a'],snow:['#bcdcf5','#f3f8ff','#dfeafa','#fff','#fff6d0'],night:['#1d1f4f','#59407f','#38527a','#263a5c','#fff4c8'],space:['#0f0d26','#2c1f55','#8c88a6','#b9b5cc','#6db7f0']};
+const dots=(n,c,r)=>Array.from({length:n},(_,i)=>`<circle cx="${i*61%397}" cy="${i*37%150}" r="${r+i%3*.5}" fill="${c}"/>`).join('');
+function ground(){const b=worn('bg'),k=SKYS[b];if(!k)return[HILL,''];const spk=b=='beach'?'':`<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${dots(34,'#fff',b=='snow'?2:.8)}</svg>`;return[spk+HILL.replace('var(--hill)',k[2]).replace('var(--hill2)',k[3]).replace('var(--sun)',k[4]),`style="background:linear-gradient(${k[0]},${k[1]})"`]}
+const scene=(t,m,l,hop,dm)=>{const[G,sty]=ground();return `<section class="scene" ${sty}>${G}<div class="bub"><b>${PETS[S.pet].n} the ${PETS[S.pet].k.toLowerCase()}</b>${esc(t)}</div>${dm?`<div class="show">${demo(dm,1)}<div class="p ${m=='cheer'&&!W?.pause?'yay':''}">${pet(S.pet,m,l,worn('hat'),worn('pfit'))}</div></div>`:`<div class="duo ${hop?'hop':''}"><div>${avatar(S.av,m=='cheer'?'cheer':m=='sleep'?'sleep':'happy',worn('fit'))}</div>${S.done&&!W?`<button class="p tap" data-a="poke" aria-label="Tap ${PETS[S.pet].n} for another line">`:'<div class="p">'}${pet(S.pet,m,l,worn('hat'),worn('pfit'))}${S.done&&!W?'</button>':'</div>'}</div>`}</section>`};
+function week(){let h='';for(let i=6;i>=0;i--){const d=back(i),l=L(key(d)),g=l.goal||S.steps.goal;h+=`<div><u title="${fmt(l.steps||0)} steps"><i class="${hit(l)?'hit':''}" style="height:${cl((l.steps||0)/g*100,0,100)}%"></i></u>${i?DN[d.getDay()]:'Today'}<span class="soft">${l.ex?.length?l.ex.reduce((a,e)=>a+e.min,0)+' min':l.pain?'cosy':'·'}</span></div>`}return h}
+function offP(){const o=offOn();if(o)return `<section class="card" style="background:var(--tint)"><h2>${o.why=='sick'?'Paused while you’re sick':'Paused while you’re away'}</h2><p>Since ${nice(toD(o.from))}${o.to?', back on '+nice(plus(o.to,1)):''}. No nagging, and no rewards lost.</p>${o.why=='sick'?'<p class="sm">Wait until you feel properly better before a workout. If you’re getting worse, call Healthline free on 0800 611 116.</p>':''}${B('back','','I’m back','class="go" style="justify-self:start"')}</section>`;
+return askOff?`<form id="offf" class="card"><h2>Take a break</h2><div class="row"><label class="tick"><input type="radio" name="why" id="w1" value="sick" checked>Sick</label><label class="tick"><input type="radio" name="why" id="w2" value="away">Away</label></div><label>Since<input type="date" id="offa" value="${key()}" min="${key(back(30))}" max="${key()}"></label><label>Back on (leave empty if you’re not sure)<input type="date" id="offb" min="${key(back(-1))}"></label><p class="sm soft">Set an earlier start and any rewards lost since then come back.</p><div class="row"><button class="go">Pause everything</button>${B('askoff','','Never mind','class="plain"')}</div></form>`:B('askoff',1,'I’m sick or away','style="justify-self:start;background:var(--card)"')}
+/* home: today's exercise and its Start button come first, everything else follows */
+function today(){const n=nudge(),t=L(),g=S.steps.goal,st=t.steps||0,p=plan(),done=t.ex?.length,off=offOn(),rest=t.pain==3,day=S.days.includes(new Date().getDay()),nm=S.name?', '+esc(S.name):'';
+const cta=(x,go)=>B('start','',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg>${x}`,`class="start ${go?'go':''}"${p.none?' disabled':''}`),next=S.days.length&&[1,2,3,4,5,6,7].map(k=>back(-k)).find(d=>S.days.includes(d.getDay()));
+const [ttl,sub,btn]=done?[`Done for today${nm}`,t.ex.map(e=>e.min+' min '+KIND[e.kind].toLowerCase()).join(', ')+(next?'. Next up '+(key(next)==key(back(-1))?'tomorrow':next.toLocaleDateString('en-NZ',{weekday:'long'}))+'.':'.'),cta('Go again',0)]
+:rest?[`Rest day${nm}`,'Nothing to do today. A slow stretch is here if it sounds nice.',cta(`Slow stretch, ${p.m} min`,0)]
+:day?[`Ready${nm}?`,`<b>${KIND[p.k]}</b>, ${p.word.toLowerCase()}. ${p.why}`,cta(`Start, ${p.m} min`,1)]
+:[`Day off${nm}`,`No exercise planned. If you fancy it anyway: ${KIND[p.k].toLowerCase()}, ${p.word.toLowerCase()}.`,cta(`Move anyway, ${p.m} min`,0)];
+return scene(line||say(n),moodOf(n),n.l,n.g=='cheer')+`<div class="wrap home">${updP()}${off?offP():`<section class="card now"><h1>${ttl}</h1><p>${sub}</p>${btn}<div class="pair">${B('quick','','Just 5 minutes')}${B('tab','move','Change it')}</div></section>`}
+${setP()}${S.lost?`<div class="card" style="background:var(--tint)"><div class="row sp"><p style="flex:1 1 200px"><b>Repossessed.</b> ${esc(S.lost)}</p>${B('lost','','Got it')}</div></div>`:''}${S.note?`<div class="card" style="background:var(--tint)"><div class="row sp"><p style="flex:1 1 200px"><b>Weekly check-in.</b> ${esc(S.note)}</p>${B('note','','Got it')}</div></div>`:''}
+<section class="card"><h2>Period pains?</h2><div class="four">${['None','A bit','Sore','Couch day'].map((x,i)=>B('pain',i,x,P((t.pain||0)==i&&(i||t.pain===0)))).join('')}</div><p class="sm soft">This changes today’s exercise, and never counts as skipping.</p>${t.pain>=2?'<p class="sm">Pain that stops your normal day, or keeps getting worse, is worth a chat with your GP.</p>':''}${S.cyc.on?`<div class="row sp"><b style="flex:1 1 160px">${cyc()?.txt||'Log a start date to get a guess for the next one.'}</b>${cyc()?.day<=5?'':B('began','','It started today')}</div>`:B('tab','me','Track my period','class="plain" style="justify-self:start"')}</section>
+<section class="card"><div class="row sp"><h2>Steps</h2><b>Goal ${fmt(g)}</b></div><div><span class="big">${fmt(st)}</span> <span class="soft">${st>=g?'Goal smashed!':fmt(g-st)+' to go'}</span></div><div class="bar"><i style="width:${cl(st/g*100,0,100)}%"></i></div>
+<form id="stepf" class="row"><label style="flex:1 1 100%">${phone?.steps?'Your phone is counting. Add any it missed':'Steps so far today'}<input id="stepi" type="number" inputmode="numeric" min="0" max="100000" value="${st||''}" placeholder="Steps today"></label><button style="background:var(--acc);color:var(--on)">Save</button>${B('add',500,'+500','style="align-self:end"')}${B('add',1000,'+1,000','style="align-self:end"')}</form><div class="wk">${week()}</div></section>${off?'':offP()}</div>`}
+function move(){const p=plan(),b=build(p),all=Object.values(S.log).flatMap(l=>l.ex||[]),t=L();return `<div class="wrap"><h1>Move</h1><div class="two"><section class="card"><h2>Pick your flavour</h2><div class="row">${Object.entries(KIND).map(([k,n])=>B('kind',k,n,P(p.k==k))).join('')}</div><div class="row sp"><div><span class="big">${p.m}</span> min</div><b>${p.word}</b></div><p class="soft">${p.why}</p>
+<div class="row">${B('len',-2,'2 min less')}${B('len',2,'2 min more')}</div>${p.none?'<p><b>You’ve hidden every move like this.</b> Pick another flavour, or bring some back below.</p>':B('start','','Let’s go','class="go"')}${B('quick','','I’ve only got 5 minutes')}<p class="sm soft">Stop if you feel dizzy, get chest pain, or something hurts sharply. Check with a doctor first if you have a health condition.</p></section>
+<section class="card"><h2>Anything sore?</h2><p class="soft">Moves that lean on it are left out until you turn it off.</p><div class="row">${Object.entries(SORE).map(([k,n])=>B('sore',k,n,P(S.sore.includes(k)))).join('')}</div>${S.sore.length?'<p class="sm">Sore for more than a week, or getting worse? See a physio or your GP.</p>':''}${S.avoid.length?`<h3>Hidden moves</h3><div class="row">${S.avoid.map(n=>B('hide',n,'Bring back '+n.toLowerCase())).join('')}</div>`:''}</section></div>
+<section class="card"><h2>What’s in it</h2><div class="mv">${b.filter((x,i)=>!x.rest&&b.findIndex(y=>y.n==x.n&&!y.rest)==i).map(x=>{const c=b.filter(y=>y.n==x.n&&!y.rest).length;return `<div>${demo(PO[x.n]?x.n:'Walk')}<div><b>${x.n}</b><br><span class="soft sm">${x.s<100?x.s+' sec':Math.round(x.s/60)+' min'}${c>1?', '+c+' times':''}. ${x.c}</span></div>${x.m?B('hide',x.n,'Hide',`aria-label="Hide ${x.n}"`):''}</div>`}).join('')}</div></section>
+<section class="card"><h2>So far</h2><div class="row" style="gap:28px"><div><span class="big">${all.length}</span><br>sessions</div><div><span class="big">${all.reduce((a,e)=>a+e.min,0)}</span><br>minutes moved</div></div>${t.ex?.length?B('undo','','Remove today’s last session','class="plain" style="justify-self:start"'):''}</section></div>`}
+function player(){if(W.rate&&W.p.quick)return scene(line||held('c'),'cheer',0,true)+`<div class="wrap"><section class="card player"><h1>Tiny but mighty</h1><p class="soft">Short ones never change your main plan.</p>${B('rate','ok','Save it','class="go"')}${B('drop','','Don’t save this one','class="plain"')}</section></div>`;if(W.rate)return scene(line||held('c'),'cheer',0,true)+`<div class="wrap"><section class="card player"><h1>${W.min} minutes done</h1><p class="soft">How did that feel? Your answer sets the next one.</p><div class="row" style="justify-content:center">${B('rate','easy','Too easy')}${B('rate','ok','Just right','class="go"')}${B('rate','hard','Too hard')}</div>${B('drop','','Don’t save this one','class="plain"')}</section></div>`;
+const s=W.list[W.i];return scene(line||pick(s.rest?'b':'g'),s.rest?'happy':'cheer',0,false,PO[s.m||s.n]?s.m||s.n:'Walk')+`<div class="wrap"><section class="card player"><h1>${s.n}</h1><p>${s.c}</p><div class="clock" id="clock"></div><div class="bar" style="width:100%"><i id="pb"></i></div><div class="row" style="justify-content:center">${B('pause','',W.pause?'Carry on':'Pause','class="go"')}${B('skip','','Skip')}${B('music','',S.music?'Music on':'Music off',P(S.music))}</div><div class="row" style="justify-content:center">${B('sound','',S.beep?'Beeps on':'Beeps off',P(S.beep))}${B('finish','','Finish early','class="plain"')}</div></section></div>`}
+function list(){const m={};for(const[id,n]of Object.entries(S.shop.ids)){const r=R.find(x=>x.id==id);if(r)for(const[q,u,t]of r.i){const b=t.split(',')[0],k=b.replace(/s$/,'')+'|'+u;(m[k]=m[k]||{k,b,u,q:0}).q+=q*n/r.s}}
+return Object.values(m).map(x=>{const n=x.u=='g'||x.u=='ml'?Math.ceil(x.q/10-1e-9)*10:Math.ceil(x.q*(x.u?2:1)-1e-9)/(x.u?2:1);let b=x.b;if(!x.u)b=n>1?(/s$/.test(b)?b:b+'s'):b.replace(/s$/,'');return{k:x.k,t:(n>=1000&&x.u=='g'?n/1000+' kg':n>=1000&&x.u=='ml'?n/1000+' L':n+(x.u?' '+x.u:''))+' '+b}}).concat(S.shop.extra.map(t=>({k:'+'+t,t,x:1})))}
+function shopP(){const l=list(),ids=Object.keys(S.shop.ids);return `<section class="card"><h2>Shopping list</h2>${ids.length?`<div class="row">${ids.map(i=>B('unbuy',i,R.find(r=>r.id==i).n+', '+S.shop.ids[i]+' portions: remove')).join('')}</div>`:''}${l.length?`<div>${l.map((x,i)=>`<label class="tick"><input type="checkbox" id="tk${i}" data-k="${esc(x.k)}" ${S.shop.tick[x.k]?'checked':''}><span>${esc(x.t)}</span></label>`).join('')}</div>`:'<p class="soft">Open a recipe and tap “Add to shopping list”. Pick a few and matching ingredients are added together.</p>'}<form id="extraf" class="row"><label style="flex:1 1 170px">Anything else?<input id="extra" maxlength="60" placeholder="Chocolate, obviously"></label><button style="align-self:end">Add</button></form>${l.length?`<div class="row">${B('copy','','Copy list','class="go"')}${B('clear','','Clear list','class="plain"')}</div>`:''}</section>`}
+function food(){if(rec){const r=R.find(x=>x.id==rec),n=srv[rec]||r.s,q=v=>{const x=v*n/r.s;return x>=20?fmt(Math.round(x/5)*5):String(Math.round(x*4)/4).replace('.25','¼').replace('.5','½').replace('.75','¾').replace(/^0(?=[¼½¾])/,'')};
+return `<div class="wrap">${B('rec','','Back to recipes','style="justify-self:start"')}<div class="row" style="flex-wrap:nowrap"><div style="width:96px;flex:none">${bowl(r.c,r.d)}</div><div><h1>${r.n}</h1><p class="soft">About ${r.t} minutes${r.v?', vegetarian':''}</p></div></div><div class="two"><section class="card"><div class="row sp"><h2>Ingredients</h2><div class="row">${B('srv',-1,'−','aria-label="Fewer portions"')}<b>${n} portions</b>${B('srv',1,'+','aria-label="More portions"')}</div></div><ul>${r.i.map(i=>`<li><b>${q(i[0])}${i[1]?' '+i[1]:''}</b> ${i[2]}</li>`).join('')}</ul></section>
+<section class="card"><h2>Method</h2><ol>${r.m.map(x=>`<li>${x}</li>`).join('')}</ol></section></div><section class="card"><h2>Freeze it</h2><p>Cool, portion and label, and get it in the freezer within 2 hours of cooking. Best eaten within 3 months.</p><p>${r.r} Heat until steaming hot all the way through, and only reheat once.</p><div class="row">${B('stash',r.id+':'+n,`Add ${n} to my freezer`,'class="go"')}${B('buy',r.id+':'+n,S.shop.ids[r.id]?`Update shopping list to ${n}`:'Add to shopping list')}</div></section></div>`}
+const st=R.filter(r=>S.freezer[r.id]>0);return `<div class="wrap"><h1>Future you says thanks</h1><section class="card" style="background:var(--tint)"><h2>In the freezer</h2>${st.length?st.map(r=>`<div class="row sp"><b>${r.n}: ${S.freezer[r.id]}</b><div class="row">${B('eat',r.id,'Ate one','style="background:var(--card)"')}</div></div>`).join('')+`<div>${B('lazy','','Can’t be bothered cooking','class="go"')}</div>`:'<p>Nothing stashed yet. Cook a batch below, tap “Add to my freezer”, and dinner is sorted on the days you can’t be bothered.</p>'}</section>
+${shopP()}<div class="row sp"><h2>Easy batch meals</h2>${B('veg','','Vegetarian only',P(S.veg))}</div><div class="two" style="gap:12px">${R.filter(r=>!S.veg||r.v).map(r=>B('rec',r.id,bowl(r.c,r.d)+`<span><h3>${r.n}</h3><span class="soft sm">${r.t} min, makes ${r.s}${r.v?', vegetarian':''}</span></span>`,'class="rec"')).join('')}</div></div>`}
+const youP=()=>`<section class="card"><h2>You</h2><div style="width:150px;margin:auto">${avatar(S.av)}</div><label>Name<input id="name" maxlength="24" value="${esc(S.name)}" placeholder="What should I call you?"></label><h3>Skin</h3><div class="row">${SKIN.map((c,i)=>B('skin',c,'',`class="sw" style="--c:${c}" aria-label="Skin tone ${i+1}" ${P(S.av.skin==c)}`)).join('')}</div><h3>Hair colour</h3><div class="row">${HAIR.map((c,i)=>B('hair',c,'',`class="sw" style="--c:${c}" aria-label="${['Black','Dark brown','Brown','Light brown','Blonde','Platinum','Red','Silver','Pink','Purple','Teal'][i]}" ${P(S.av.hair==c)}`)).join('')}</div><h3>Hairstyle</h3><div class="row">${Object.entries(STY).map(([k,n])=>B('style',k,n,P(S.av.style==k))).join('')}</div><h3>Top, and the app’s colour</h3><div class="row">${TOPS.map((c,i)=>B('top',c,'',`class="sw" style="--c:${c}" aria-label="${['Red','Orange','Green','Blue','Purple','Plum'][i]}" ${P(S.av.top==c)}`)).join('')}</div></section>`;
+const petP=()=>`<section class="card"><h2>Your buddy</h2><div class="pick">${Object.entries(PETS).map(([k,p])=>B('pet',k,pet(k)+p.n,P(S.pet==k))).join('')}</div><p><b>${PETS[S.pet].n} the ${PETS[S.pet].k.toLowerCase()}.</b> ${PETS[S.pet].t}</p></section>`;
+const goalP=()=>`<section class="card"><h2>Steps</h2><label>${S.done?'Daily goal right now':'Starting daily goal'}<input id="goal" type="number" inputmode="numeric" min="500" max="30000" step="100" value="${S.steps.goal}"></label><p class="sm soft">Pick what a normal day looks like now, plus a tiny bit.</p><label>Stop growing at<input id="cap" type="number" inputmode="numeric" min="500" max="30000" step="500" value="${S.steps.cap}"></label><h3>How fast it grows</h3><div class="row">${[[3,'Snail'],[5,'Steady'],[8,'Zoomy']].map(([r,n])=>B('grow',r,n+', '+r+'%',P(S.steps.rate==r))).join('')}</div><p class="sm soft">Once a week, and only after hitting it on 4 days. Period pain days lower that number.</p></section><section class="card"><h2>Moving days</h2><div class="row">${[1,2,3,4,5,6,0].map(d=>B('day',d,DN[d],P(S.days.includes(d)))).join('')}</div><label>Start nagging me at<input id="time" type="time" value="${S.time}"></label><p class="sm soft">${N?PETS[S.pet].n+' sends a reminder around then on moving days.':PETS[S.pet].n+' speaks up here when you open the app.'}</p></section>`;
+const itP=(t,o,k)=>`<h3>${t}</h3><div class="it">${(k=='bg'?[]:[['',[0,'None']]]).concat(Object.entries(o)).map(([id,[n,l]])=>{const no=n>points();return B('wear',k+':'+id,l+(no?`<span>${n} days</span>`:''),no?'disabled':P(S.look[k]==id))}).join('')}</div>`;
+function wardP(){const n=points();return `<section class="card"><h2>Dress-up box</h2><div style="display:flex;justify-content:center;align-items:end;background:linear-gradient(var(--sky),var(--sky2));border-radius:20px;padding:10px"><div style="width:120px">${avatar(S.av,'happy',worn('fit'))}</div><div style="width:130px">${pet(S.pet,'happy',0,worn('hat'),worn('pfit'))}</div></div><p><b>${n} ${n==1?'day':'days'} earned.</b> You earn one each day you do a session or hit your steps. Each moving day you miss takes one away, and your buddy takes back anything you can’t cover. Period pain days, sick or away days, and your days off don’t earn anything by themselves, but they never cost you either.</p>${itP('Hats for '+PETS[S.pet].n,HATS,'hat')}${itP('Outfits for '+PETS[S.pet].n,PFITS,'pfit')}${itP('Outfits for you',FITS,'fit')}${itP('Places',BGS,'bg')}</section>`}
+function cycP(){const c=S.cyc,y=cyc();return `<section class="card"><h2>Period tracking</h2>${c.on?`<p>${y?`<b>${y.txt}</b> Based on ${y.from?'your last '+(y.from+1)+' starts':'a '+y.len+' day cycle'}.`:'Add when your last one started.'}</p><label>Period started on<input id="pdate" type="date" max="${key()}"></label><div class="row">${B('pdate','','Add date')}${B('began','','It started today')}</div><label>Usual cycle length, in days<input id="clen" type="number" inputmode="numeric" min="15" max="60" value="${c.len}"></label>${c.starts.length?`<h3>Start dates</h3><div class="row">${[...c.starts].sort().reverse().slice(0,8).map(k=>B('unstart',k,nice(toD(k))+': remove')).join('')}</div>`:''}<p class="sm soft">Workouts go gentler from the day before it’s due until day 3. It’s only a guess, so don’t use it for contraception.</p>${B('cyc','','Turn off','class="plain" style="justify-self:start"')}`:`<p>Log when your period starts, and gentler days get planned around the next one.</p>${B('cyc','','Turn it on','class="go" style="justify-self:start"')}`}</section>`}
+function me(){return `<div class="wrap"><h1>You and ${PETS[S.pet].n}</h1>${phoneP()}${wardP()}<section class="card"><h2>Workout sound</h2><div class="row">${B('music','',S.music?'Music on':'Music off',P(S.music))}${B('sound','',S.beep?'Beeps on':'Beeps off',P(S.beep))}</div><label>Music volume<input id="vol" type="range" min="5" max="100" value="${Math.round(S.vol*100)}"></label><p class="sm soft">Upbeat for puffy, funky for strong, calm for bendy and breezy for walks. Turn it off to play your own.</p></section>${cycP()}<div class="two">${petP()}${youP()}</div><div class="two">${goalP()}</div><div>${askReset?`<p>This clears every step, session and meal. Sure?</p><div class="row">${B('reset','yes','Yes, clear it all','class="go"')}${B('reset','no','Keep it')}</div>`:B('reset','ask','Start over','class="plain"')}</div></div>`}
+function intro(){const p=[petP,youP,goalP][setup]();return scene(['Pick me! Or one of the others. No pressure. Pick me.','Looking good. Very aerodynamic.','Start small. I’m small and I’m doing great.'][setup],'happy',0)+`<div class="wrap"><h1>${['Choose your buddy','Make it you','Set your starting point'][setup]}</h1>${p}<div class="row sp">${setup?B('setup',-1,'Back'):'<span></span>'}${B('setup',1,setup==2?'Let’s go':'Next','class="go"')}</div></div>`}
+const IC={today:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',move:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',food:'<path d="M3 11h18q-1 9-9 9t-9-9zM9 7q-2-2 0-4M14 7q-2-2 0-4"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21q0-8 8-8t8 8"/>'};
+const DEEP={'#ff9a3d':'#ad4e06','#3f9b76':'#1f7355','#3b7dc4':'#2867a8'};
+function phoneP(){if(!N)return'';const p=phone,row=(t,d,b)=>`<div class="row sp"><div style="flex:1 1 180px"><b>${t}</b><br><span class="sm soft">${d}</span></div>${b}</div>`,nm=PETS[S.pet].n;
+return `<section class="card"><h2>On this phone</h2>${row('Reminders',p.notif?`${nm} will nudge you on moving days.`:`${nm} can’t reach you when the app is closed.`,p.notif?'':B('ask','notif','Turn on'))}${row('Step counting',p.steps?'Counted by your phone, even when Nudge is closed.':'Let your phone count, so you don’t have to type.',p.steps?'':B('ask','steps','Turn on'))}
+${p.home?row('After you get home',p.loc=='bg'?`Nudges ${p.delay} minutes after you get in. If you’re already home, it uses your usual time.`:'One more step: choose “Allow all the time”, so it can tell when you get home with the app closed.',p.loc=='bg'?'':B('ask','loc','Allow'))+`<div class="row">${[15,30,60,90].map(m=>B('delay',m,m+' min',P(p.delay==m))).join('')}${B('home','off','Forget home','class="plain"')}</div>`:row('After you get home','Get nudged a while after you get in, such as after work. Tap this while you’re at home. The spot stays on this phone.',B('home','set','I’m home now'))}
+<div class="row sp"><span class="sm soft">Nudge version ${esc(p.version)}</span>${B('update','check','Check for updates','class="plain"')}</div></section>`}
+const updP=()=>upd?`<section class="card" style="background:var(--tint)"><div class="row sp"><p style="flex:1 1 180px"><b>${upd.pct!=null?`Downloading, ${upd.pct}%`:'A new version is ready.'}</b> ${upd.pct!=null?'Android will ask you to confirm.':'Everything you’ve saved stays put.'}</p>${upd.pct!=null?'':B('update','go','Update','class="go"')}</div></section>`:'';
+const setP=()=>N&&(!phone.notif||!phone.steps)?`<section class="card" style="background:var(--tint)"><div class="row sp"><p style="flex:1 1 180px"><b>Nearly set up.</b> ${!phone.notif?`Let ${PETS[S.pet].n} send you reminders.`:'Let your phone count your steps.'}</p>${B('ask',!phone.notif?'notif':'steps','Turn on','class="go"')}</div></section>`:'';
+function draw(){N?.awake(!!W&&!W.rate);const rs=document.documentElement.style;rs.setProperty('--b',S.av.top);rs.setProperty('--ba',DEEP[S.av.top]||S.av.top);const a=document.activeElement,f=a?.dataset?.a?[a.dataset.a,a.dataset.v]:null,on=S.done&&!W;
+$('#app').innerHTML=!S.done?intro():W?player():{today,move,food,me}[tab]();$('#nav').hidden=!on;if(on)$('#nav').innerHTML=[['today','Today'],['move','Move'],['food','Food'],['me','Me']].map(([k,n])=>B('tab',k,`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${n}`,P(tab==k))).join('');
+if(f)[...document.querySelectorAll(`[data-a="${f[0]}"]`)].find(b=>b.dataset.v==f[1])?.focus({preventScroll:true});clock();musicSync()}
+function toast(t){$('#live').innerHTML=`<div class="toast">${esc(t)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>$('#live').innerHTML='',3800)}
+/* ---------- music: written live by the page, so it never loops the same way twice ---------- */
+const MAJ=[0,2,4,5,7,9,11],DOR=[0,2,3,5,7,9,10],
+MUS={cardio:{bpm:l=>118+l*1.7,sc:MAJ,pent:[0,1,2,4,5],prog:[[0,4,5,3],[0,5,3,4],[3,4,5,0],[5,3,0,4]],hits:[0,3,6,8,10,12,14],dens:.62,swing:0},
+strength:{bpm:l=>90+l*1.6,sc:DOR,pent:[0,2,3,4,6],prog:[[0,0,3,0],[0,6,3,0],[0,3,0,4],[0,2,3,6]],hits:[0,3,4,7,10,11,14],dens:.45,swing:.14},
+stretch:{bpm:()=>58,sc:MAJ,pent:[0,1,2,4,5],prog:[[0,3,0,4],[3,0,5,4],[0,2,3,4],[5,3,0,0]],hits:[0,6,8,12],dens:.42,swing:0},
+walk:{bpm:l=>104+l*1.6,sc:MAJ,pent:[0,1,2,4,5],prog:[[0,5,1,4],[0,3,0,4],[0,2,3,4],[3,0,1,4]],hits:[0,4,6,8,10,12,14],dens:.55,swing:.3}};
+function band(c,dest){const G=(v,to)=>{const g=c.createGain();g.gain.value=v;g.connect(to);return g},lim=c.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=5;const make=c.createGain();make.gain.value=1.5;lim.connect(make);make.connect(dest);
+const tone=c.createBiquadFilter();tone.type='lowpass';tone.frequency.value=9000;tone.connect(lim);const drums=G(1.15,lim),mel=G(2.6,tone),low=G(1.25,lim),wet=G(.3,tone),d1=c.createDelay(1.5),fb=G(.32,d1);d1.connect(fb);d1.connect(tone);wet.disconnect();wet.connect(d1);mel.connect(wet);
+const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+const osc=(type,f,t,dur,v,at,to,det=0)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=det;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(at+.02,dur));o.connect(g).connect(to);o.start(t);o.stop(t+dur+.05);return o};
+const noise=(t,dur,v0,type,f,q=.8)=>{const v=v0*1.7,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b).connect(g).connect(drums);s.start(t,Math.random()*.6);s.stop(t+dur+.02)};
+return{tone,drums,mel,d1,
+kick(t,v=.8){osc('triangle',900,t,.03,v*.22,.001,drums);const o=osc('sine',130,t,.24,v*.62,.003,drums);o.frequency.exponentialRampToValueAtTime(45,t+.11)},
+clap(t,v=.3){for(const d of[0,.012,.024])noise(t+d,.13,v*.6,'bandpass',1500,1.1)},
+snare(t,v=.34){noise(t,.16,v,'bandpass',2100,.6);osc('triangle',190,t,.1,v*.5,.002,drums)},
+hat(t,v=.1,l=.045){noise(t,l,v,'highpass',7500)},
+shake(t,v=.07){noise(t,.07,v,'bandpass',5200,1.4)},
+bass(t,f,d,v,bright){const b=c.createBiquadFilter();b.type='lowpass';b.frequency.setValueAtTime(bright,t);b.frequency.exponentialRampToValueAtTime(160,t+d);b.connect(low);osc('sawtooth',f*2,t,d,v*.6,.008,b);osc('sine',f,t,d,v*.75,.008,low)},
+mar(t,f,v){osc('sine',f,t,.42,v,.003,mel);osc('sine',f*4,t,.09,v*.3,.002,mel)},
+pluck(t,f,v){osc('triangle',f,t,.34,v,.003,mel);osc('sine',f*2,t,.14,v*.35,.002,mel)},
+stab(t,fs,d,v){const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=1300;b.Q.value=.7;b.connect(mel);for(const f of fs)osc('sawtooth',f,t,d,v,.005,b,6)},
+pad(t,fs,d,v){for(const f of fs)for(const e of[-7,7]){const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=e;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.35);g.gain.linearRampToValueAtTime(v*.8,t+d*.75);g.gain.linearRampToValueAtTime(0,t+d*1.25);o.connect(g).connect(mel);o.start(t);o.stop(t+d*1.3)}},
+bell(t,f,v){osc('sine',f,t,2.6,v,.01,mel);osc('sine',f*2.01,t,1.3,v*.25,.01,mel)},
+whis(t,f,d,v){const o=osc('sine',f*.985,t,d+.12,v,.05,mel);o.frequency.linearRampToValueAtTime(f,t+.06);const l=c.createOscillator(),g=c.createGain();l.frequency.value=5.5;g.gain.value=f*.007;l.connect(g).connect(o.frequency);l.start(t+.1);l.stop(t+d+.15)}}}
+/* a tune: a two-bar idea played as A A B A, rewritten every eight bars */
+function tune(M){const idea=()=>{const o=[];let p=2+Math.floor(Math.random()*4);for(let b=0;b<2;b++)for(const h of M.hits)if(h==0&&!b||Math.random()<M.dens){p=cl(p+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)],0,9);o.push([b*16+h,p])}return o},a=idea(),b=idea();return[a,a,b,a]}
+function player2(c,out,kind,lvl){const M=MUS[kind]||MUS.cardio,I=band(c,out),st={n:0,root:[57,59,60,62,55][Math.floor(Math.random()*5)],prog:rnd(M.prog),mel:tune(M),e:1};const len=60/M.bpm(lvl)/4;I.d1.delayTime.value=kind=='stretch'?len*3:len*3;
+const nt=d=>st.root+12*Math.floor(d/7)+M.sc[((d%7)+7)%7],hz=m=>440*2**((m-69)/12);
+const step=t0=>{const n=st.n++,s=n%16,bar=Math.floor(n/16),ph=bar%8,e=st.e;if(s==0&&ph==0&&bar){st.mel=tune(M);if(bar%16==0)st.prog=rnd(M.prog);if(bar%32==0)st.root=st.root>60?st.root-5:st.root+2}
+const t=t0+(kind=='walk'?(s%4==2?len*M.swing*2:0):s%2?len*M.swing:0),ch=st.prog[bar%4],tri=[0,2,4].map(k=>hz(nt(ch+k))),lo=hz(nt(ch)-24+(nt(ch)-24<33?12:0)),ev=st.mel[Math.floor(ph/2)].find(x=>x[0]==(bar%2)*16+s),full=e>.8,fill=ph==7&&s>=12;
+let mf=0,dur=.3;if(ev){let d=M.pent[ev[1]%5]+7*Math.floor(ev[1]/5);if(s%8==0){const near=[ch,ch+2,ch+4].map(x=>x%7);let k=0;while(!near.includes(((d%7)+7)%7)&&k++<4)d++}mf=hz(nt(d)+12)}
+if(kind=='cardio'){if(s%4==0&&e>.5&&!(fill&&s==12))I.kick(t,.75*e);if((s==4||s==12)&&full)I.clap(t,.34);if(s%4==2)I.hat(t,.13*e,.07);else if(full&&s%2)I.hat(t,.045);if(fill&&full)I.snare(t,.12+.05*(s-12));
+if(s%4==2||s%16==0||s==7)I.bass(t,s==14?lo*1.5:lo,len*1.7,.26,full?900:350);if([0,3,6,10].includes(s)&&(full||s==0))I.stab(t,tri,len*1.6,.075);if(mf&&e>.3)I.mar(t,mf,.2)}
+else if(kind=='strength'){if([0,7,10].includes(s)&&e>.5)I.kick(t,(s?.6:.85)*e);if((s==4||s==12)&&e>.5)I.snare(t,.4*e);if(full&&(s==9||s==15)&&bar%2)I.snare(t,.09);if(s%2==0)I.hat(t,(s%4?.12:.07)*e,s==14?.12:.04);
+const bl={0:0,3:0,6:7,8:0,11:4,14:6}[s];if(bl!==undefined&&(full||s==0||s==8))I.bass(t,hz(nt(ch+(bl==7?0:bl))-24+(bl==7?12:0)),len*1.9,.3,full?1100:300);if([4,7,12,15].includes(s)&&full)I.stab(t,tri.map(f=>f*2),len*.9,.07);if(mf&&ph%4>1)I.pluck(t,mf,.27)}
+else if(kind=='stretch'){if(s==0)I.pad(t,[...tri,hz(nt(ch+6))],len*16,.028),I.bell(t,lo*2,.07);if(mf)I.bell(t,mf,.12)}
+else{if((s==0||s==8)&&e>.4)I.kick(t,.45*e);if(s==4||s==12)I.shake(t,.2*e),full&&I.clap(t,.1);if(s%2==0)I.shake(t,.06);if(s%8==0)I.bass(t,s?hz(nt(ch+4)-24):lo,len*3,.24,420);if([2,4,6,10,12,14].includes(s))I.pluck(t,tri[[2,4,6,10,12,14].indexOf(s)%3]*(s==6||s==14?2:1),.085);if(mf&&ph%4!=3){const nx=st.mel[Math.floor(ph/2)].find(x=>x[0]>(bar%2)*16+s);I.whis(t,mf,Math.min(nx?(nx[0]-(bar%2)*16-s)*len*.8:len*4,len*5),.12)}}
+return len};
+return{step,st,mood(e,t){st.e=e;I.tone.frequency.setTargetAtTime(e>.8?9000:e>.45?3800:1700,t,.4);I.drums.gain.setTargetAtTime(e>.8?1.15:e>.45?.9:.6,t,.3)},
+ta(t){[0,2,4,7].forEach((d,i)=>{I.mar(t+i*.11,hz(nt(d)+12),.24);if(i==3)I.bell(t+i*.11,hz(nt(7)+12),.12),I.pad(t+i*.11,[0,2,4].map(x=>hz(nt(x))),1.2,.04)})}}}
+let ac,mu=null;const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume()}catch{}return ac};
+/* called on every redraw: the music simply follows what the workout is doing */
+function musicSync(){const on=W&&!W.rate&&!W.pause&&S.music;
+if(!on){if(mu){clearInterval(mu.iv);const m=mu;mu=null;const t=ac.currentTime,end=W?.rate&&S.music;m.out.gain.cancelScheduledValues(t);m.out.gain.setTargetAtTime(end?S.vol*.52:0,t,end?.01:.08);if(end)m.p.ta(t+.3);setTimeout(()=>m.out.disconnect(),end?4000:700)}return}
+const it=W.list[W.i],e=it.rest?.4:/Warm/.test(it.n)?.6:/Cool|Wander/.test(it.n)?.4:1;
+if(!mu){if(!wake())return;const out=ac.createGain();out.gain.value=0;out.connect(ac.destination);const m=mu={out,p:player2(ac,out,W.p.k,W.p.l),next:ac.currentTime+.15};out.gain.setTargetAtTime(S.vol*.52,ac.currentTime,.35);m.p.st.n=0;m.p.mood(e,ac.currentTime);
+const go=()=>{const now=ac.currentTime;if(m.next<now-.3)m.next=now+.05;while(m.next<now+(document.hidden?1.6:.25))m.next+=m.p.step(m.next)};m.iv=setInterval(go,60);go()}
+else if(mu.p.st.e!=e)mu.p.mood(e,ac.currentTime)}
+function beep(){if(!S.beep)return;try{wake();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.35);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch{}}
+function clock(){const c=$('#clock');if(!c||!W||W.rate)return;const s=W.list[W.i],left=W.pause?W.left:Math.max(0,(W.end-Date.now())/1000),x=Math.ceil(left);c.textContent=Math.floor(x/60)+':'+String(x%60).padStart(2,'0');$('#pb').style.width=cl(100-left/s.s*100,0,100)+'%'}
+function next(at){W.i++;if(W.i>=W.list.length)return end();W.end=(at||Date.now())+W.list[W.i].s*1000;W.left=W.list[W.i].s;line=pick(W.list[W.i].rest?'b':'g');return true}
+function spent(){const s=W.list[W.i];W.did+=s?s.s-cl(W.pause?W.left:(W.end-Date.now())/1000,0,s.s):0}
+function end(){clearInterval(tick);W.min=Math.round(W.did/60);line='';if(W.min<1){W=null;toast('That was under a minute, so I didn’t log it.');return false}W.rate=true;line=pick('c');return false}
+function run(){clearInterval(tick);tick=setInterval(()=>{if(!W||W.pause||W.rate)return;let ch=false;while(W&&!W.rate&&Date.now()>=W.end){const e=W.end;W.did+=W.list[W.i].s;ch=true;if(!next(e))break}if(ch){beep();draw()}else clock()},250)}
+const top=()=>scrollTo(0,0);
+const A={ask(v){N.ask(v)},delay(v){phone.delay=+v;N.delay(+v)},home(v){N.home(v);if(v=='off')phone.home=false;else toast('Finding you. Give it a few seconds.')},update(v){if(v=='go'){upd={...upd,pct:0};N.update()}else{N.check();toast('Checking for a new version.')}},poke(){const n=nudge();line=pick({cheer:'d',pain:'p',sick:'s',away:'a'}[n.g]||(n.l?'r':'h'))},tab(v){tab=v;askOff=false;rec=null;line='';askReset=false;top()},note(){S.note='';save()},lost(){S.lost='';save()},askoff(v){askOff=!!v},back(){const o=offOn();if(!o)return;if(o.from==key())S.offs=S.offs.filter(x=>x!=o);else o.to=key(back(1));save();toast('Welcome back! I kept your spot warm.')},
+pain(v){LW().pain=+v;kind='';line='';save();toast(['Full plan it is.','Today’s exercise is now shorter and softer.','Today is now slow stretches only.','Rest day. Nothing to do.'][v])},kind(v){kind=v},len(v){S.mins=cl(S.mins+ +v,5,45);save()},
+add(v){steps((L().steps||0)+ +v)},
+quick(){A.start(1)},start(q){const p=plan(q===1);if(p.none)return;W={list:build(p),p,i:-1,did:0};next();top();beep();run()},
+pause(){if(W.pause){W.pause=false;W.end=Date.now()+W.left*1000}else{W.left=Math.max(0,(W.end-Date.now())/1000);W.pause=true}},
+skip(){spent();W.pause=false;next()},sound(){S.beep=!S.beep;save()},music(){S.music=!S.music;save()},finish(){spent();end();top()},drop(){W=null;top()},
+rate(v){const l=LW(),p=W.p;(l.ex=l.ex||[]).push({min:W.min,kind:p.k,rate:v,was:[S.mins,S.level,S.last||'']});if(!p.p&&!p.quick){const[m,q]={easy:[2,.5],ok:[.5,.2],hard:[-2,-.7]}[v];S.mins=cl(S.mins+m,5,45);S.level=cl(S.level+q,1,10);S.last=v}save();W=null;kind='';tab='today';line='';top();if(p.quick)toast('Saved. Look at you go.');else toast(v=='hard'?'Noted. The next one will be kinder.':v=='easy'?'Ooh. The next one steps up.':'Perfect. Saved.')},
+undo(){const e=L().ex.pop();[S.mins,S.level,S.last]=e.was;save()},
+rec(v){rec=v||null;top()},srv(v){const r=R.find(x=>x.id==rec);srv[rec]=cl((srv[rec]||r.s)+ +v,1,24)},stash(v){const[i,n]=v.split(':');S.freezer[i]=(S.freezer[i]||0)+ +n;save();rec=null;top();toast('Stashed. Future you is thrilled.')},
+eat(v){S.freezer[v]=Math.max(0,S.freezer[v]-1);save()},lazy(){const r=rnd(R.filter(r=>S.freezer[r.id]>0));toast('Tonight: '+r.n+'. Already made. You genius.')},veg(){S.veg=!S.veg;save()},
+hide(v){S.avoid=S.avoid.includes(v)?S.avoid.filter(x=>x!=v):[...S.avoid,v];save();if(S.avoid.includes(v))toast(v+' is banished. Bring it back any time.')},sore(v){S.sore=S.sore.includes(v)?S.sore.filter(x=>x!=v):[...S.sore,v];save()},
+wear(v){const[k,i]=v.split(':');S.look[k]=i;save()},cyc(){S.cyc.on=!S.cyc.on;save()},began(){addStart(key())},pdate(){const v=$('#pdate').value;v&&v<=key()?addStart(v):toast('Pick a date up to today.')},unstart(v){S.cyc.starts=S.cyc.starts.filter(x=>x!=v);save()},
+buy(v){const[i,n]=v.split(':');S.shop.ids[i]=+n;S.shop.tick={};save();toast('Added to your shopping list.')},unbuy(v){delete S.shop.ids[v];save()},clear(){S.shop={ids:{},tick:{},extra:[]};save()},
+copy(){navigator.clipboard?.writeText(list().filter(x=>!S.shop.tick[x.k]).map(x=>x.t).join('\n')).then(()=>toast('Copied what’s left to buy.'),()=>toast('Couldn’t copy. Press and hold the list instead.'))},
+pet(v){S.pet=v;line='';save()},skin(v){S.av.skin=v;save()},hair(v){S.av.hair=v;save()},style(v){S.av.style=v;save()},top(v){S.av.top=v;save()},grow(v){S.steps.rate=+v;save()},day(v){v=+v;S.days=S.days.includes(v)?S.days.filter(d=>d!=v):[...S.days,v];save()},
+setup(v){setup+=+v;if(setup>2){S.done=true;S.created=Date.now();S.steps.start=S.steps.goal;S.steps.reviewed=key();settle();tab='today';setup=0}save();top()},
+reset(v){if(v=='yes'){const c=S.created;S=BASE();S.created=c;setup=0;save();top()}askReset=v=='ask'}};
+function addStart(k){if(!S.cyc.starts.includes(k))S.cyc.starts.push(k);save();toast('Logged. Being gentle with you.')}
+function steps(n){n=cl(Math.round(n)||0,0,100000);const l=LW(),b=hit(l);l.steps=n;l.goal=S.steps.goal;line='';save();if(!b&&hit(l))toast('Step goal reached!')}
+document.addEventListener('click',e=>{if(W&&ac&&ac.state!='running')ac.resume();const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();A[b.dataset.a](b.dataset.v);if(S.done)unlock();draw()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='stepf'){steps(+$('#stepi').value);unlock();draw()}if(e.target.id=='offf'){const a=$('#offa').value||key(),b=$('#offb').value;if(a>key()||(b&&b<=key())){toast('Check the dates: start by today, back after today.');return}const o={why:$('#w2').checked?'away':'sick',from:a,to:b?key(plus(b,-1)):''};S.offs=S.offs.filter(x=>!(x.from>=a)).map(x=>x.to&&x.to<a?x:{...x,to:key(plus(a,-1))}).concat(o);
+const g=S.taken.filter(k=>k>=a);if(g.length&&S.bank){S.bank.pts+=g.length;S.seen=Math.max(S.seen,points());S.taken=S.taken.filter(k=>k<a);S.lost=''}askOff=false;line='';save();draw();toast(g.length?`Paused, and ${g.length} earned ${g.length==1?'day is':'days are'} back.`:'Paused. Look after yourself.')}if(e.target.id=='extraf'){const v=$('#extra').value.trim();if(v&&!S.shop.extra.includes(v))S.shop.extra.push(v);save();draw();$('#extra').focus({preventScroll:true})}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='name'){S.name=t.value.trim();save()}});
+document.addEventListener('change',e=>{const t=e.target,s=S.steps;if(t.id=='vol'){S.vol=t.value/100;save()}if(t.dataset.k){S.shop.tick[t.dataset.k]=t.checked;save()}if(t.id=='clen'){S.cyc.len=cl(Math.round(+t.value)||28,15,60);t.value=S.cyc.len;save()}if(t.id=='goal'){s.goal=cl(Math.round(+t.value)||4000,500,30000);if(!S.done||s.goal<s.start)s.start=s.goal;if(s.cap<s.goal)s.cap=s.goal;save();t.value=s.goal;$('#cap').value=s.cap}if(t.id=='cap'){s.cap=cl(Math.round(+t.value)||8000,s.goal,30000);t.value=s.cap;save()}if(t.id=='time'&&t.value){S.time=t.value;save()}});
+const start=d=>{if(d?.tab){tab=d.tab;W=d.W||null;rec=d.rec||null;setup=d.setup||0;if(W&&!W.rate)run()}weekly();draw();if(N){sendPlan();N.ready()}};
+window.claude?.hot?.snapshot?.(()=>({tab,W,rec,setup}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start({});
+requestAnimationFrame(anim);
+setInterval(()=>{if(S.done&&!W&&!askOff&&tab=='today'&&document.activeElement?.id!='stepi'&&!document.hidden){weekly();draw()}},60000);
+}
+</script></body></html>
